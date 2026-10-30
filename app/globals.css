@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --background: #07070d;
+  --foreground: #f5f5ff;
+  --accent-purple: #8b5cf6;
+  --accent-blue: #38bdf8;
+}
+
+@theme inline {
+  --font-sans: var(--font-poppins), system-ui, -apple-system, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-blue: var(--accent-blue);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.no-scroll {
+  overflow: hidden !important;
+}
+
+.glass {
+  background: rgba(15, 15, 26, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  box-shadow: 0 0 25px -5px rgba(139, 92, 246, 0.15), inset 0 1px 1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 1rem; /* rounded-2xl */
+}
+
+.glow-text {
+  text-shadow: 0 0 16px rgba(139, 92, 246, 0.6), 0 0 32px rgba(56, 189, 248, 0.4);
+}
+
+::selection {
+  background-color: rgba(139, 92, 246, 0.35);
+  color: #ffffff;
+}
