@@ -364,7 +364,8 @@ export const MARQUEE_ROWS: StreamSkill[][] = Array.from({ length: 8 }, (_, i) =>
 );
 
 // Row animation speeds (seconds per full loop) and directions
-export const ROW_SPEEDS = [40, 55, 48, 62, 45, 58, 42, 52];
+// Calibrated for a gentle, ambient, cinematic glide across the background
+export const ROW_SPEEDS = [140, 185, 160, 210, 150, 195, 145, 180];
 export const ROW_DIRECTIONS: ("left" | "right")[] = [
   "left", "right", "left", "right", "left", "right", "left", "right",
 ];
