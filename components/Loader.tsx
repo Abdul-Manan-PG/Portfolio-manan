@@ -1,31 +1,33 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import React, { useEffect, useState, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLoader } from "@/components/Providers";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-// Register GSAP plugins safely on client side only to prevent SSR errors
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(useGSAP);
-}
+const TELEMETRY_STAGES = [
+  { threshold: 0, text: "INITIALIZING CORE" },
+  { threshold: 25, text: "SYNCHRONIZING RUNTIMES" },
+  { threshold: 55, text: "CALIBRATING 3D ORBITS" },
+  { threshold: 85, text: "STABILIZING SINGULARITY" },
+  { threshold: 100, text: "ORBITAL SYSTEM READY" },
+];
 
 export function Loader() {
   const { loaderDone, setLoaderDone } = useLoader();
   const prefersReducedMotion = useReducedMotion();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
-  const cameraRigRef = useRef<HTMLDivElement>(null);
-  const centerEmblemRef = useRef<HTMLDivElement>(null);
-  const circleRef = useRef<HTMLDivElement>(null);
-  const centerBarRef = useRef<HTMLDivElement>(null);
-  const barsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const [progress, setProgress] = useState(0);
+  const [telemetry, setTelemetry] = useState(TELEMETRY_STAGES[0].text);
+  const [isBursting, setIsBursting] = useState(false);
+  const [isComplete, setIsComplete] = useState(false);
+  const [isExited, setIsExited] = useState(false);
 
-  // Manage .no-scroll class on body while loader is active
+  const animFrameRef = useRef<number | null>(null);
+
+  // Manage body scroll lock
   useEffect(() => {
-    if (!loaderDone) {
+    if (!loaderDone && !isExited) {
       document.body.classList.add("no-scroll");
     } else {
       document.body.classList.remove("no-scroll");
@@ -34,252 +36,223 @@ export function Loader() {
     return () => {
       document.body.classList.remove("no-scroll");
     };
-  }, [loaderDone]);
+  }, [loaderDone, isExited]);
 
-  useGSAP(
-    () => {
-      const activeBars = barsRef.current.filter(Boolean);
+  // Main Counter & Telemetry Sequence
+  useEffect(() => {
+    // If already done or exited, do nothing
+    if (loaderDone || isExited) return;
 
-      // If prefers-reduced-motion is enabled, skip the loader immediately
-      if (prefersReducedMotion) {
+    // Accessibility: Fast-path for reduced motion preference (gentle 300ms fade)
+    if (prefersReducedMotion) {
+      const timer = setTimeout(() => {
+        setProgress(100);
+        setTelemetry("SYSTEM READY");
+        setIsComplete(true);
+        try {
+          sessionStorage.setItem("portfolio_loader_shown", "true");
+          window.dispatchEvent(new Event("storage"));
+        } catch {
+          // Ignore
+        }
         setLoaderDone(true);
-        if (backdropRef.current) backdropRef.current.style.opacity = "0";
-        if (centerEmblemRef.current) centerEmblemRef.current.style.display = "none";
-        if (cameraRigRef.current) cameraRigRef.current.style.transform = "scale(0.86)";
-        if (containerRef.current) {
-          containerRef.current.style.pointerEvents = "none";
-          containerRef.current.style.zIndex = "0";
-        }
-        activeBars.forEach((bar) => {
-          if (bar) {
-            bar.style.transform = "skewX(-12deg) scale(0.8, 0.65)";
-            bar.style.opacity = "0.06";
-          }
-        });
-        return;
-      }
-
-      if (loaderDone) {
-        if (containerRef.current) {
-          containerRef.current.style.pointerEvents = "none";
-          containerRef.current.style.zIndex = "0";
-        }
-        return;
-      }
-
-      // Master Timeline ~3.5s total
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setLoaderDone(true);
-          if (containerRef.current) {
-            containerRef.current.style.pointerEvents = "none";
-            containerRef.current.style.zIndex = "0";
-          }
-        },
-      });
-
-      // -------------------------------------------------------------
-      // Step 1 (0.0s - 0.9s): Circle with central slash appears & pulses
-      // -------------------------------------------------------------
-      tl.fromTo(
-        circleRef.current,
-        { scale: 0.7, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.7)" },
-        0
-      );
-
-      tl.fromTo(
-        centerBarRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.3 },
-        0
-      );
-
-      // Pulse
-      tl.to(
-        circleRef.current,
-        {
-          scale: 1.15,
-          boxShadow: "0 0 35px rgba(139, 92, 246, 0.85), inset 0 0 20px rgba(139, 92, 246, 0.5)",
-          duration: 0.25,
-          yoyo: true,
-          repeat: 1,
-          ease: "sine.inOut",
-        },
-        0.4
-      );
-
-      tl.to(
-        centerBarRef.current,
-        {
-          scaleX: 0.12,
-          scaleY: 0.08,
-          duration: 0.25,
-          yoyo: true,
-          repeat: 1,
-          ease: "sine.inOut",
-        },
-        0.4
-      );
-
-      // -------------------------------------------------------------
-      // Step 2 (0.9s - 1.55s): Circle fades, slash scales into 70vh slanted bar
-      // -------------------------------------------------------------
-      tl.to(
-        circleRef.current,
-        {
-          opacity: 0,
-          scale: 1.35,
-          duration: 0.35,
-          ease: "power2.in",
-        },
-        0.9
-      );
-
-      tl.to(
-        centerBarRef.current,
-        {
-          scaleX: 1,
-          scaleY: 1,
-          duration: 0.65,
-          ease: "power3.inOut",
-        },
-        0.9
-      );
-
-      // -------------------------------------------------------------
-      // Step 3 (1.55s - 2.5s): Bar multiplies into 6 evenly spaced bars (stagger 0.08s, power3.out)
-      // -------------------------------------------------------------
-      tl.to(
-        centerBarRef.current,
-        {
-          opacity: 0,
-          duration: 0.15,
-        },
-        1.55
-      );
-
-      tl.fromTo(
-        activeBars,
-        {
-          scaleY: 0,
-          scaleX: 0.7,
-          opacity: 0,
-        },
-        {
-          scaleY: 1,
-          scaleX: 1,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: "power3.out",
-        },
-        1.55
-      );
-
-      // -------------------------------------------------------------
-      // Step 4 (2.5s - 3.5s): Camera zoom out, bars scale down, backdrop fades,
-      // revealing page with bars remaining as faint low-opacity pattern
-      // -------------------------------------------------------------
-      tl.to(
-        backdropRef.current,
-        {
-          opacity: 0,
-          duration: 0.95,
-          ease: "power2.inOut",
-        },
-        2.5
-      );
-
-      tl.to(
-        cameraRigRef.current,
-        {
-          scale: 0.86,
-          duration: 1.0,
-          ease: "power3.inOut",
-        },
-        2.5
-      );
-
-      tl.to(
-        activeBars,
-        {
-          scaleY: 0.65,
-          scaleX: 0.8,
-          opacity: 0.06,
-          duration: 0.95,
-          ease: "power3.inOut",
-        },
-        2.5
-      );
-
-      tl.set(centerEmblemRef.current, { display: "none" });
-
-      return () => {
-        tl.kill();
-      };
-    },
-    {
-      scope: containerRef,
-      dependencies: [loaderDone, prefersReducedMotion],
+        setTimeout(() => setIsExited(true), 300);
+      }, 300);
+      return () => clearTimeout(timer);
     }
-  );
+
+    const duration = 1800; // ~1.8 seconds total
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+
+      // Ease-out curve for smooth deceleration as it nears 100%
+      const easedProgress = Math.min(100, Math.floor(100 * (1 - Math.pow(1 - t, 2.4))));
+
+      setProgress(easedProgress);
+
+      // Update telemetry ticker text based on threshold
+      const currentStage =
+        [...TELEMETRY_STAGES].reverse().find((s) => easedProgress >= s.threshold) ||
+        TELEMETRY_STAGES[0];
+      setTelemetry(currentStage.text);
+
+      if (t < 1) {
+        animFrameRef.current = requestAnimationFrame(tick);
+      } else {
+        // Reached 100%: trigger singularity scale-up burst
+        setIsBursting(true);
+
+        setTimeout(() => {
+          setIsComplete(true);
+          try {
+            sessionStorage.setItem("portfolio_loader_shown", "true");
+            window.dispatchEvent(new Event("storage"));
+          } catch {
+            // Ignore
+          }
+          setLoaderDone(true);
+          setTimeout(() => setIsExited(true), 600);
+        }, 350);
+      }
+    };
+
+    animFrameRef.current = requestAnimationFrame(tick);
+
+    return () => {
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current);
+      }
+    };
+  }, [loaderDone, isExited, prefersReducedMotion, setLoaderDone]);
+
+  if (loaderDone || isExited) return null;
 
   return (
-    <div
-      ref={containerRef}
-      className={`fixed inset-0 overflow-hidden flex items-center justify-center ${
-        loaderDone ? "pointer-events-none z-0" : "pointer-events-auto z-50"
-      }`}
-    >
-      {/* Dark background overlay */}
-      <div
-        ref={backdropRef}
-        className="absolute inset-0 bg-[#07070d]"
-      />
-
-      {/* Camera Rig that zooms out */}
-      <div
-        ref={cameraRigRef}
-        className="relative w-full h-full flex items-center justify-center overflow-hidden"
-      >
-        {/* 6 Evenly spaced slanted vertical bars */}
-        <div className="absolute inset-0 flex items-center justify-evenly px-4 md:px-12 pointer-events-none">
-          {[...Array(6)].map((_, i) => (
-            <div
-              key={i}
-              ref={(el) => {
-                barsRef.current[i] = el;
-              }}
-              className="h-[70vh] w-8 sm:w-12 md:w-16 -skew-x-12 rounded-sm origin-center opacity-0"
-              style={{ transform: "skewX(-12deg) scaleY(0)" }}
-            >
-              <div className="w-full h-full bg-gradient-to-b from-accent-purple/60 via-indigo-500/40 to-accent-blue/60 border-x border-accent-purple/50 rounded-sm shadow-[0_0_25px_rgba(139,92,246,0.25)]" />
-            </div>
-          ))}
-        </div>
-
-        {/* Center Emblem Container (Step 1 circle & central slash/bar) */}
-        <div
-          ref={centerEmblemRef}
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
+    <AnimatePresence>
+      {!isComplete && (
+        <motion.div
+          key="orbital-singularity-loader"
+          initial={{ opacity: 1, scale: 1 }}
+          exit={{
+            opacity: 0,
+            scale: 1.05,
+            transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#07090E] overflow-hidden select-none"
         >
-          {/* Glowing Purple Circle */}
+          {/* Subtle cosmic grid backdrop */}
           <div
-            ref={circleRef}
-            className="w-20 h-20 rounded-full border-2 border-accent-purple/90 shadow-[0_0_30px_rgba(139,92,246,0.6),inset_0_0_15px_rgba(139,92,246,0.35)] bg-purple-950/20 backdrop-blur-sm flex items-center justify-center"
+            className="absolute inset-0 opacity-[0.03] pointer-events-none"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, #38bdf8 1px, transparent 1px), linear-gradient(to bottom, #38bdf8 1px, transparent 1px)",
+              backgroundSize: "40px 40px",
+            }}
           />
 
-          {/* Central Diagonal Slash that scales up into the tall slanted bar */}
+          {/* ------------------------------------------------------------- */}
+          {/* Central Pulsing Radial Glow (Intensifies towards 100%)       */}
+          {/* ------------------------------------------------------------- */}
+          <motion.div
+            animate={{
+              scale: isBursting ? [1, 1.4, 1.8] : [1, 1.06, 1],
+              opacity: isBursting ? [0.8, 1, 0] : 0.6 + progress * 0.004,
+            }}
+            transition={{
+              scale: isBursting
+                ? { duration: 0.45, ease: "easeOut" }
+                : { duration: 2, repeat: Infinity, ease: "easeInOut" },
+              opacity: isBursting
+                ? { duration: 0.45, ease: "easeOut" }
+                : { duration: 0.3 },
+            }}
+            className="absolute w-[280px] h-[280px] sm:w-[420px] sm:h-[420px] rounded-full blur-[90px] pointer-events-none"
+            style={{
+              background: `radial-gradient(circle, rgba(6, 182, 212, ${
+                0.25 + progress * 0.005
+              }) 0%, rgba(99, 102, 241, ${0.2 + progress * 0.004}) 45%, transparent 75%)`,
+            }}
+          />
+
+          {/* Core Singularity dense energy dot */}
           <div
-            ref={centerBarRef}
-            className="h-[70vh] w-8 sm:w-12 md:w-16 -skew-x-12 rounded-sm origin-center flex items-center justify-center absolute"
-            style={{ transform: "skewX(-12deg) scale(0.1, 0.06)" }}
+            className="absolute w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_20px_#22d3ee] pointer-events-none transition-all duration-300"
+            style={{
+              transform: `scale(${1 + (progress / 100) * 1.5})`,
+              boxShadow: `0 0 ${15 + (progress / 100) * 30}px #22d3ee`,
+            }}
+          />
+
+          {/* ------------------------------------------------------------- */}
+          {/* Miniature Tilted Spinning Orbital Tracks                      */}
+          {/* ------------------------------------------------------------- */}
+          {/* Track 1 (Inner, tilted, spinning clockwise) */}
+          <div
+            className="absolute pointer-events-none flex items-center justify-center"
+            style={{
+              perspective: "1000px",
+            }}
           >
-            <div className="w-full h-full bg-gradient-to-b from-accent-purple via-indigo-400 to-accent-blue rounded-sm shadow-[0_0_30px_rgba(139,92,246,0.8)] border-x border-accent-purple" />
+            <div
+              className="w-48 h-48 sm:w-60 sm:h-60 rounded-full border border-dashed border-cyan-400/40 animate-spin"
+              style={{
+                transform: "rotateX(68deg) rotateZ(32deg)",
+                animationDuration: "5s",
+              }}
+            >
+              {/* Satellite particle */}
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_12px_#38bdf8]" />
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
+
+          {/* Track 2 (Outer, tilted, spinning counter-clockwise) */}
+          <div
+            className="absolute pointer-events-none flex items-center justify-center"
+            style={{
+              perspective: "1000px",
+            }}
+          >
+            <div
+              className="w-64 h-64 sm:w-80 sm:h-80 rounded-full border border-indigo-500/30 animate-spin"
+              style={{
+                transform: "rotateX(68deg) rotateZ(-28deg)",
+                animationDuration: "8s",
+                animationDirection: "reverse",
+              }}
+            >
+              {/* Satellite particle */}
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-indigo-400 shadow-[0_0_15px_#818cf8]" />
+            </div>
+          </div>
+
+          {/* ------------------------------------------------------------- */}
+          {/* Counter, Telemetry Ticker & HUD Data                          */}
+          {/* ------------------------------------------------------------- */}
+          <div className="relative z-10 flex flex-col items-center justify-center gap-3 text-center px-4">
+            {/* Top Micro-label */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 backdrop-blur-md text-[10px] sm:text-xs font-mono uppercase tracking-widest text-cyan-300 shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+              <span>SINGULARITY BOOT ENGINE</span>
+            </div>
+
+            {/* Bold Sleek Counter */}
+            <div className="font-mono tracking-widest text-4xl sm:text-6xl font-black text-zinc-100 flex items-baseline justify-center gap-1 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+              <span>{progress.toString().padStart(2, "0")}</span>
+              <span className="text-xl sm:text-2xl text-cyan-400 font-bold">%</span>
+            </div>
+
+            {/* Monospace Telemetry Ticker */}
+            <div className="flex items-center justify-center gap-2 min-h-[24px]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="font-mono text-xs sm:text-sm tracking-[0.22em] text-cyan-300 uppercase font-medium">
+                {telemetry}
+              </span>
+            </div>
+
+            {/* Micro Progress Track */}
+            <div className="w-48 sm:w-56 h-[2px] bg-zinc-800/80 rounded-full overflow-hidden mt-1">
+              <motion.div
+                className="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-sky-300"
+                style={{ width: `${progress}%` }}
+                transition={{ ease: "linear" }}
+              />
+            </div>
+          </div>
+
+          {/* Singularity flash overlay trigger at 100% */}
+          {isBursting && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 0.6, 0] }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+              className="absolute inset-0 bg-cyan-400/20 pointer-events-none z-20"
+            />
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

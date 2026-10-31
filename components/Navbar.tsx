@@ -1,22 +1,16 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { useLoader } from "@/components/Providers";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export function Navbar() {
-  const { loaderDone } = useLoader();
-  const prefersReducedMotion = useReducedMotion();
   const navRef = useRef<HTMLElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Detect scroll past hero section to toggle glass background
+  // Show navbar ONLY when user scrolls past the hero section
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 80) {
+      if (window.scrollY > 120) {
         setIsScrolled(true);
       } else {
         setIsScrolled(false);
@@ -30,38 +24,13 @@ export function Navbar() {
     };
   }, []);
 
-  // Fade in navbar once loaderDone is true
-  useGSAP(
-    () => {
-      if (!loaderDone || !navRef.current) return;
-
-      if (prefersReducedMotion) {
-        gsap.set(navRef.current, { opacity: 1, y: 0 });
-        return;
-      }
-
-      gsap.fromTo(
-        navRef.current,
-        { y: -20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          delay: 0.1,
-        }
-      );
-    },
-    { scope: navRef, dependencies: [loaderDone, prefersReducedMotion] }
-  );
-
   return (
     <header
       ref={navRef}
-      className={`fixed top-0 left-0 right-0 z-40 opacity-0 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out ${
         isScrolled
-          ? "glass bg-[#07070d]/80 backdrop-blur-md border-b border-white/10 shadow-lg shadow-black/30 py-3.5 px-6"
-          : "bg-transparent border-b border-transparent py-5 px-6"
+          ? "opacity-100 translate-y-0 pointer-events-auto glass bg-[#07090E]/90 backdrop-blur-md border-b border-white/10 shadow-lg shadow-black/40 py-3.5 px-6"
+          : "opacity-0 -translate-y-full pointer-events-none py-5 px-6"
       }`}
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between">
@@ -150,7 +119,7 @@ export function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden glass mt-3 p-4 flex flex-col gap-3 rounded-2xl bg-[#07070d]/95 border border-white/10 shadow-2xl">
+        <div className="md:hidden glass mt-3 p-4 flex flex-col gap-3 rounded-2xl bg-[#07090E]/95 border border-white/10 shadow-2xl">
           <a
             href="#hero"
             onClick={() => setMobileMenuOpen(false)}

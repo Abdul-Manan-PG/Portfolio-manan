@@ -1,249 +1,296 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { skills } from "@/lib/skills";
-import { SkillCard } from "@/components/SkillCard";
-import { useLoader } from "@/components/Providers";
+import { useAnimationFrame, motion, Variants } from "framer-motion";
+import { ORBITING_SKILLS } from "@/lib/skills";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useLoader } from "@/components/Providers";
+
+const heroContainerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const heroItemVariants: Variants = {
+  hidden: { opacity: 0, y: 20, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.8,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  },
+};
+
+const RING_CONFIG = {
+  inner: {
+    baseRx: 360,
+    baseRy: 120,
+    tiltDeg: -18,
+    speed: 0.00065, // fastest, clockwise
+  },
+  mid: {
+    baseRx: 580,
+    baseRy: 190,
+    tiltDeg: 18, // opposite angle, counter-clockwise
+    speed: -0.00035,
+  },
+  outer: {
+    baseRx: 820,
+    baseRy: 270,
+    tiltDeg: -12, // deep space drift, clockwise
+    speed: 0.00018,
+  },
+};
 
 export function Hero() {
   const { loaderDone } = useLoader();
   const prefersReducedMotion = useReducedMotion();
 
-  const heroRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-  const shadowRef = useRef<HTMLDivElement>(null);
-  const photoRef = useRef<HTMLDivElement>(null);
-  const textContentRef = useRef<HTMLDivElement>(null);
-  const cardsWrapperRef = useRef<HTMLDivElement>(null);
-  const floatTweensRef = useRef<gsap.core.Tween[]>([]);
+  const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
+  const [scaleFactor, setScaleFactor] = useState(1);
+  const [portraitSrc, setPortraitSrc] = useState("/images/hero-portrait.png");
 
-  // Kill float tweens on scroll to preserve GPU and CPU performance
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 40 && floatTweensRef.current.length > 0) {
-        floatTweensRef.current.forEach((tween) => tween.kill());
-        floatTweensRef.current = [];
-      }
-    };
+  const angleRef = useRef({ inner: 0, mid: 0, outer: 0 });
+  const badgeRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      floatTweensRef.current.forEach((tween) => tween.kill());
-      floatTweensRef.current = [];
-    };
+  // Responsive scale factor calculator for expansive widescreen down to mobile
+  const calculateScaleFactor = useCallback(() => {
+    if (typeof window === "undefined") return 1;
+    const width = window.innerWidth;
+    if (width < 480) return 0.42;
+    if (width < 768) return 0.55;
+    if (width < 1024) return 0.72;
+    if (width < 1440) return 0.88;
+    return 1;
   }, []);
 
-  useGSAP(
-    () => {
-      if (!loaderDone || !heroRef.current) return;
+  // Compute 2D position and depth along the tilted ellipses across all 3 rings
+  const updateBadges = useCallback(
+    (sf: number, angles: { inner: number; mid: number; outer: number }) => {
+      ORBITING_SKILLS.forEach((skill) => {
+        const el = badgeRefs.current[skill.id];
+        if (!el) return;
 
-      const cardElements = gsap.utils.toArray<HTMLDivElement>(".skill-card-desktop");
+        const config = RING_CONFIG[skill.ring];
+        const alpha = (config.tiltDeg * Math.PI) / 180;
+        const cosAlpha = Math.cos(alpha);
+        const sinAlpha = Math.sin(alpha);
 
-      if (prefersReducedMotion) {
-        gsap.set([photoRef.current, shadowRef.current, glowRef.current, cardElements], {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-        });
-        return;
-      }
+        const rx = config.baseRx * sf;
+        const ry = config.baseRy * sf;
 
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        const currentRotation = angles[skill.ring];
+        const theta = skill.initialAngle + currentRotation;
 
-      // 1. Photo and ground shadow fade in (photo y 40 to 0)
-      tl.fromTo(
-        photoRef.current,
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 1.1 }
-      );
+        // 1. Raw coordinates on unrotated ellipse
+        const xRaw = rx * Math.cos(theta);
+        const yRaw = ry * Math.sin(theta);
 
-      tl.fromTo(
-        shadowRef.current,
-        { opacity: 0, scale: 0.8 },
-        { opacity: 1, scale: 1, duration: 0.9 },
-        "<0.15"
-      );
+        // 2. Rotate coordinates by ring's specific tilt angle
+        const x = xRaw * cosAlpha - yRaw * sinAlpha;
+        const y = xRaw * sinAlpha + yRaw * cosAlpha;
 
-      // 2. Glow fades in next ("in that order")
-      tl.fromTo(
-        glowRef.current,
-        { opacity: 0, scale: 0.88 },
-        { opacity: 1, scale: 1, duration: 1.2 },
-        ">"
-      );
+        // 3. True 3D Depth calculation using sin(theta)
+        const sinTheta = Math.sin(theta);
+        const isFront = sinTheta >= 0;
 
-      // 3. Glow continuous slow pulse
-      tl.add(() => {
-        if (!glowRef.current) return;
-        gsap.to(glowRef.current, {
-          scale: 1.15,
-          opacity: 0.85,
-          duration: 4.5,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
+        let scale: number;
+        let opacity: number;
+        let blur: number;
+        let zIndex: number;
+
+        if (isFront) {
+          // Passing in front of the z-20 cutout
+          zIndex = 30;
+          scale = 1.05;
+          opacity = 1.0;
+          blur = 0;
+        } else {
+          // Passing behind the z-20 cutout
+          zIndex = 10;
+          scale = 0.75;
+          opacity = 0.4;
+          blur = 1;
+        }
+
+        // Active hover visual enhancement (keeps moving uninterrupted)
+        if (hoveredSkillId === skill.id) {
+          zIndex = 40;
+          scale = 1.15;
+          opacity = 1.0;
+          blur = 0;
+        }
+
+        el.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+        el.style.opacity = `${opacity}`;
+        el.style.zIndex = `${zIndex}`;
+        el.style.filter = blur > 0 ? `blur(${blur}px)` : "none";
       });
-
-      // 4. Cards pop in (scale 0.6 to 1, opacity) with a stagger of 0.06s
-      tl.fromTo(
-        cardElements,
-        {
-          scale: 0.6,
-          opacity: 0,
-        },
-        {
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.06,
-          ease: "back.out(1.4)",
-          onComplete: () => {
-            // Start looping float animation on each card
-            cardElements.forEach((card) => {
-              const randomY = 10 + Math.random() * 10; // 10 to 20px
-              const randomRot = (Math.random() > 0.5 ? 1 : -1) * (2 + Math.random() * 1); // +/- 3deg
-              const randomDuration = 3 + Math.random() * 2; // 3 to 5s
-              const randomDelay = Math.random() * 1.5;
-
-              const floatTween = gsap.to(card, {
-                y: `+=${randomY}`,
-                rotation: `+=${randomRot}`,
-                duration: randomDuration,
-                delay: randomDelay,
-                repeat: -1,
-                yoyo: true,
-                ease: "sine.inOut",
-              });
-
-              floatTweensRef.current.push(floatTween);
-            });
-          },
-        },
-        "-=0.6"
-      );
     },
-    {
-      scope: heroRef,
-      dependencies: [loaderDone, prefersReducedMotion],
-    }
+    [hoveredSkillId]
   );
 
+  // Resize listener for responsive orbital radii
+  useEffect(() => {
+    const handleResize = () => {
+      const sf = calculateScaleFactor();
+      setScaleFactor(sf);
+      updateBadges(sf, angleRef.current);
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [calculateScaleFactor, updateBadges]);
+
+  // Initial render / reduced motion static placement
+  useEffect(() => {
+    updateBadges(scaleFactor, angleRef.current);
+  }, [prefersReducedMotion, scaleFactor, updateBadges]);
+
+  // Continuous Uninterrupted 3D Orbital Engine (Never paused on hover)
+  useAnimationFrame((time, delta) => {
+    if (prefersReducedMotion || !loaderDone) return;
+
+    // Guard against large frame jumps if tab is throttled
+    const safeDelta = Math.min(delta, 64);
+
+    angleRef.current.inner += RING_CONFIG.inner.speed * safeDelta;
+    angleRef.current.mid += RING_CONFIG.mid.speed * safeDelta;
+    angleRef.current.outer += RING_CONFIG.outer.speed * safeDelta;
+
+    updateBadges(scaleFactor, angleRef.current);
+  });
+
   return (
-    <section
+    <motion.section
       id="hero"
-      ref={heroRef}
-      className="relative h-screen min-h-[100dvh] w-full flex flex-col items-center justify-end overflow-hidden bg-background select-none"
+      variants={heroContainerVariants}
+      initial="hidden"
+      animate={loaderDone ? "visible" : "hidden"}
+      className="relative min-h-screen w-full overflow-hidden flex items-center justify-center bg-[#07090E] select-none"
     >
-      {/* Large blurred radial glow (purple to blue, about 600px, mix-blend-screen) */}
-      <div
-        ref={glowRef}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[100px] pointer-events-none mix-blend-screen z-10 opacity-0"
+      {/* ----------------------------------------------------------------- */}
+      {/* 1. Volumetric Dual-Layer Atmospheric Backlight                   */}
+      {/* ----------------------------------------------------------------- */}
+      <motion.div
+        variants={heroItemVariants}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] sm:w-[950px] sm:h-[950px] rounded-full bg-gradient-to-tr from-cyan-500/18 via-indigo-600/22 to-purple-600/15 blur-[150px] pointer-events-none z-[1]"
+      />
+      <motion.div
+        variants={heroItemVariants}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] sm:w-[500px] sm:h-[500px] rounded-full bg-cyan-400/10 blur-[110px] pointer-events-none z-[2]"
+      />
+
+      {/* ----------------------------------------------------------------- */}
+      {/* 2. Editorial Typography Behind Cutout (z-5)                      */}
+      {/* ----------------------------------------------------------------- */}
+      <motion.div
+        variants={heroItemVariants}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[5] pointer-events-none select-none text-center w-full px-4"
+      >
+        <span className="text-7xl sm:text-9xl md:text-[14rem] lg:text-[18rem] font-black tracking-tighter text-white/[0.035] sm:text-white/[0.055] uppercase leading-none block font-sans">
+          MANAN
+        </span>
+      </motion.div>
+
+      {/* ----------------------------------------------------------------- */}
+      {/* 3. Soft Dark Elliptical Floor Shadow Under Shoes (z-19)          */}
+      {/* ----------------------------------------------------------------- */}
+      <motion.div
+        variants={heroItemVariants}
+        className="absolute bottom-6 sm:bottom-12 left-1/2 -translate-x-1/2 w-64 sm:w-80 md:w-96 h-12 rounded-[100%] scale-y-25 blur-md bg-black/80 pointer-events-none z-[19]"
         style={{
           background:
-            "radial-gradient(circle, rgba(139, 92, 246, 0.6) 0%, rgba(56, 189, 248, 0.35) 45%, transparent 70%)",
+            "radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 50%, transparent 80%)",
         }}
       />
 
-      {/* Soft elliptical contact shadow under his shoes (Ground Line) */}
-      <div
-        ref={shadowRef}
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-72 sm:w-80 md:w-96 h-6 sm:h-8 rounded-[100%] pointer-events-none z-10 blur-sm opacity-0"
+      {/* ----------------------------------------------------------------- */}
+      {/* 4. Central Cutout Figure (z-20)                                  */}
+      {/* ----------------------------------------------------------------- */}
+      <motion.div
+        variants={heroItemVariants}
+        className="relative z-20 flex flex-col items-center justify-end pointer-events-none h-[75vh] sm:h-[84vh] max-h-[850px]"
         style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 75%)",
-        }}
-      />
-
-      {/* Hero photo: centered, height about 85vh, width auto, object-contain, subtle rim light */}
-      <div
-        ref={photoRef}
-        className="relative z-20 flex flex-col items-center justify-end pointer-events-none opacity-0"
-        style={{
-          filter: "drop-shadow(0 0 25px rgba(56, 189, 248, 0.35))",
+          filter: "drop-shadow(0 0 25px rgba(6, 182, 212, 0.2))",
         }}
       >
         <Image
-          src="/hero.png"
-          alt="Abdul Manan"
+          src={portraitSrc}
+          alt="Abdul Manan - Full-Stack Developer & Technical Lead"
           width={1024}
           height={1536}
           priority
-          className="h-[85vh] w-auto object-contain select-none"
+          onError={() => {
+            if (portraitSrc !== "/hero.png") {
+              setPortraitSrc("/hero.png");
+            }
+          }}
+          className="h-full w-auto object-contain select-none"
         />
-      </div>
+      </motion.div>
 
-      {/* Floating 14 Skill Cards Arena (Desktop: Left and Right Clusters) */}
-      <div
-        ref={cardsWrapperRef}
-        className="absolute inset-0 pointer-events-none z-20 hidden lg:block"
+      {/* ----------------------------------------------------------------- */}
+      {/* 5. True 3D Parametric 40-Skill Tech Cosmos (No Visible Lines)    */}
+      {/* ----------------------------------------------------------------- */}
+      <motion.div
+        variants={heroItemVariants}
+        className="absolute inset-0 pointer-events-none flex items-center justify-center"
       >
-        {skills.map((skill) => (
-          <SkillCard
-            key={skill.id}
-            skill={skill}
-            isAbsolute={true}
-            className="skill-card-desktop opacity-0"
-          />
-        ))}
-      </div>
+        {ORBITING_SKILLS.map((skill) => {
+          const Icon = skill.icon;
+          const isHovered = hoveredSkillId === skill.id;
 
-      {/* Mobile/Tablet Skills Ribbon (cleanly displayed at bottom for smaller viewports) */}
-      <div className="lg:hidden absolute bottom-4 left-0 right-0 z-30 px-4 flex overflow-x-auto gap-2 pb-2 scrollbar-none justify-center">
-        {skills.slice(0, 6).map((skill) => (
-          <SkillCard
-            key={skill.id}
-            skill={skill}
-            isAbsolute={false}
-            className="scale-90"
-          />
-        ))}
-      </div>
-
-      {/* Hero Text & CTA Content (Present in DOM, all at opacity 0 for now) */}
-      <div
-        ref={textContentRef}
-        className="hero-text-content absolute inset-0 z-30 pointer-events-none flex flex-col items-center justify-center px-6 text-center"
-      >
-        <div className="max-w-3xl w-full mx-auto flex flex-col items-center">
-          {/* Headline */}
-          <h1 className="opacity-0 text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-foreground font-sans">
-            Hi, I&apos;m Abdul Manan
-          </h1>
-
-          {/* Role */}
-          <h2 className="opacity-0 text-xl sm:text-2xl md:text-3xl font-medium text-accent-blue mt-3 glow-text font-sans">
-            Full-Stack Developer &amp; Technical Lead
-          </h2>
-
-          {/* Bio */}
-          <p className="opacity-0 text-sm sm:text-base md:text-lg text-zinc-300 max-w-xl mt-4 leading-relaxed font-sans">
-            CS student and co-founder of MessPro, building scalable backends and clean
-            interfaces for 600+ real users.
-          </p>
-
-          {/* Two Buttons */}
-          <div className="opacity-0 flex flex-wrap items-center justify-center gap-4 mt-8 pointer-events-auto">
-            <a
-              href="#projects"
-              className="glass px-6 py-3 text-sm font-medium text-foreground hover:text-white hover:border-accent-purple/50 transition-all duration-300 shadow-lg hover:shadow-accent-purple/20"
+          return (
+            <div
+              key={skill.id}
+              ref={(el) => {
+                badgeRefs.current[skill.id] = el;
+              }}
+              onMouseEnter={() => setHoveredSkillId(skill.id)}
+              onMouseLeave={() => setHoveredSkillId(null)}
+              className="absolute left-1/2 top-1/2 pointer-events-auto cursor-pointer select-none transition-shadow duration-200 group"
+              style={{
+                transform: "translate(-50%, -50%)",
+              }}
             >
-              View My Work
-            </a>
-            <a
-              href="#contact"
-              className="px-6 py-3 text-sm font-medium text-zinc-950 bg-foreground hover:bg-white rounded-2xl transition-all duration-300 shadow-md hover:scale-105"
-            >
-              Contact Me
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
+              {/* Minimal, Sleek Skill Badge Pill */}
+              <div
+                className={`
+                  flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full
+                  transition-all duration-200 backdrop-blur-md
+                  ${
+                    isHovered
+                      ? "bg-cyan-950/80 border border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.6)] text-cyan-100"
+                      : "bg-white/[0.05] border border-white/15 text-zinc-200 hover:border-cyan-400/50 shadow-md shadow-black/40"
+                  }
+                `}
+              >
+                <span
+                  className="text-sm sm:text-base transition-transform duration-200"
+                  style={{ color: isHovered ? "#38bdf8" : skill.color }}
+                >
+                  <Icon />
+                </span>
+                <span className="text-[11px] sm:text-xs font-medium tracking-tight whitespace-nowrap font-sans">
+                  {skill.name}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </motion.div>
+    </motion.section>
   );
 }
