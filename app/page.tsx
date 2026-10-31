@@ -8,7 +8,7 @@ import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-background text-foreground flex flex-col selection:bg-accent-purple/30 selection:text-white overflow-x-hidden">
+    <div className="relative min-h-screen bg-background text-foreground flex flex-col selection:bg-accent-purple/30 selection:text-white overflow-x-clip">
       <Loader />
       <Navbar />
       <main className="flex-1 flex flex-col">

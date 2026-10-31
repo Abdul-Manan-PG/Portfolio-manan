@@ -27,7 +27,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .no-scroll {
@@ -88,23 +88,37 @@ body {
   }
 }
 
-/* Infinite left-to-right and right-to-left marquee keyframes */
+/* Pure CSS hardware-accelerated infinite marquee */
 @keyframes marquee-left {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
 }
 @keyframes marquee-right {
-  from { transform: translateX(-50%); }
-  to   { transform: translateX(0); }
+  from { transform: translate3d(-50%, 0, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+.animate-marquee-left {
+  animation: marquee-left var(--speed, 80s) linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right {
+  animation: marquee-right var(--speed, 80s) linear infinite;
+  will-change: transform;
 }
 
 /* Pause animation when the row container is hovered */
+.marquee-row:hover .animate-marquee-left,
+.marquee-row:hover .animate-marquee-right,
 .marquee-row:hover .marquee-track {
   animation-play-state: paused;
 }
 
 /* Reduce-motion: kill all marquee animation globally */
 @media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
   .marquee-track {
     animation-play-state: paused !important;
   }
