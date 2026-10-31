@@ -17,6 +17,7 @@ import {
   SiGithub,
   SiPostgresql,
   SiNextdotjs,
+  SiDotnet,
 } from "react-icons/si";
 import {
   TbBrandReactNative,
@@ -27,6 +28,7 @@ import {
   TbNetwork,
   TbPlugConnected,
   TbBrandCss3,
+  TbBrandCSharp,
 } from "react-icons/tb";
 import {
   HiOutlineCpuChip,
@@ -318,9 +320,10 @@ export interface StreamSkill {
   color: string;
 }
 
-// Stream 1 (Languages & Low-Level): C++, Python, JavaScript, Assembly, HTML5, CSS3, SQL
+// Stream 1 (Languages & Low-Level): C++, C#, Python, JavaScript, Assembly, HTML5, CSS3, SQL
 export const STREAM_1: StreamSkill[] = [
   { id: "s1-cpp", name: "C++", icon: SiCplusplus, color: "#3b82f6" },
+  { id: "s1-csharp", name: "C#", icon: TbBrandCSharp, color: "#a855f7" },
   { id: "s1-python", name: "Python", icon: SiPython, color: "#38bdf8" },
   { id: "s1-javascript", name: "JavaScript", icon: SiJavascript, color: "#facc15" },
   { id: "s1-assembly", name: "Assembly", icon: TbCpu, color: "#c084fc" },
@@ -329,8 +332,9 @@ export const STREAM_1: StreamSkill[] = [
   { id: "s1-sql", name: "SQL", icon: TbSql, color: "#38bdf8" },
 ];
 
-// Stream 2 (Backend & Architecture): Node.js, Express.js, Crow C++, Flask, MongoDB, SQLite, Azure SQL, REST APIs, WebSockets
+// Stream 2 (Backend & Architecture): .NET, Node.js, Express.js, Crow C++, Flask, MongoDB, SQLite, Azure SQL, REST APIs, WebSockets
 export const STREAM_2: StreamSkill[] = [
+  { id: "s2-dotnet", name: ".NET", icon: SiDotnet, color: "#818cf8" },
   { id: "s2-nodejs", name: "Node.js", icon: SiNodedotjs, color: "#4ade80" },
   { id: "s2-express", name: "Express.js", icon: SiExpress, color: "#e2e8f0" },
   { id: "s2-crow", name: "Crow C++", icon: SiCplusplus, color: "#3b82f6" },

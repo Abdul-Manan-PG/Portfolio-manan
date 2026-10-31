@@ -1,9 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
-import { useAnimationFrame, motion, Variants } from "framer-motion";
-import { SKILL_STREAMS, StreamSkill } from "@/lib/skills";
+import { motion, Variants } from "framer-motion";
+import {
+  STREAM_1,
+  STREAM_2,
+  STREAM_3,
+  STREAM_4,
+  StreamSkill,
+} from "@/lib/skills";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useLoader } from "@/components/Providers";
 
@@ -31,198 +37,50 @@ const heroItemVariants: Variants = {
   },
 };
 
-// Row configuration: durations (seconds) and base vertical offsets (px)
-const ROW_CONFIGS = [
-  { row: 1, duration: 30, baseRowY: -135, speedMult: 1 },
-  { row: 2, duration: 22, baseRowY: -25, speedMult: 1 },
-  { row: 3, duration: 36, baseRowY: 85, speedMult: 1 },
-  { row: 4, duration: 26, baseRowY: 195, speedMult: 1 },
-];
-
-interface StreamBadgeInstance {
-  instanceId: string;
-  skillId: string;
-  name: string;
-  icon: StreamSkill["icon"];
-  color: string;
-  rowIndex: number;
-  itemIndex: number;
-  totalInRow: number;
+interface RowConfig {
+  id: string;
+  skills: StreamSkill[];
+  duration: number; // Duration in seconds for full loop
+  zIndex: string;
+  topClass: string;
 }
+
+// 4 Structured horizontal streams positioned from shoulder to knee height
+const STREAM_ROWS: RowConfig[] = [
+  {
+    id: "row-1",
+    skills: STREAM_1, // Languages & Low-Level: C++, C#, Python, JavaScript, Assembly, HTML5, CSS3, SQL
+    duration: 30,
+    zIndex: "z-[10]", // Behind cutout
+    topClass: "top-[calc(50%-130px)] sm:top-[calc(50%-180px)]",
+  },
+  {
+    id: "row-2",
+    skills: STREAM_2, // Backend & Architecture: .NET, Node.js, Express.js, Crow C++, Flask, MongoDB, SQLite, Azure SQL, REST APIs, WebSockets
+    duration: 22,
+    zIndex: "z-[30]", // In front of cutout
+    topClass: "top-[calc(50%-40px)] sm:top-[calc(50%-60px)]",
+  },
+  {
+    id: "row-3",
+    skills: STREAM_3, // Frontend & Design: React, React Native, Next.js, MERN Stack, UI/UX Design, DOM Manipulation, Responsive Design
+    duration: 36,
+    zIndex: "z-[10]", // Behind cutout
+    topClass: "top-[calc(50%+45px)] sm:top-[calc(50%+60px)]",
+  },
+  {
+    id: "row-4",
+    skills: STREAM_4, // Cloud & Systems: AWS, Azure, Docker, Git, VPS Hosting, DevOps, Load Balancers, System Design, Multi-threading, DSA
+    duration: 26,
+    zIndex: "z-[30]", // In front of cutout
+    topClass: "top-[calc(50%+130px)] sm:top-[calc(50%+180px)]",
+  },
+];
 
 export function Hero() {
   const { loaderDone } = useLoader();
   const prefersReducedMotion = useReducedMotion();
-
-  const [hoveredBadgeId, setHoveredBadgeId] = useState<string | null>(null);
-  const [scaleFactor, setScaleFactor] = useState(1);
-  const [viewportWidth, setViewportWidth] = useState(1920);
   const [portraitSrc, setPortraitSrc] = useState("/images/hero-portrait.png");
-
-  // Track horizontal translation offsets per row (in pixels)
-  const rowOffsetsRef = useRef<number[]>([0, 0, 0, 0]);
-  const badgeRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
-  // Responsive scale factor calculator
-  const calculateScaleFactor = useCallback(() => {
-    if (typeof window === "undefined") return 1;
-    const width = window.innerWidth;
-    if (width < 480) return 0.55;
-    if (width < 768) return 0.68;
-    if (width < 1024) return 0.80;
-    if (width < 1440) return 0.90;
-    return 1;
-  }, []);
-
-  // Build duplicated stream rows for seamless infinite right-to-left marquee
-  const streamInstances: StreamBadgeInstance[] = useMemo(() => {
-    const instances: StreamBadgeInstance[] = [];
-
-    SKILL_STREAMS.forEach((streamDef, rowIndex) => {
-      const skills = streamDef.skills;
-      // Ensure enough duplicates so row span exceeds 5000px
-      const targetCount = Math.max(26, Math.ceil(26 / skills.length) * skills.length);
-      const repeats = Math.ceil(targetCount / skills.length);
-      const totalInRow = repeats * skills.length;
-
-      let itemIndex = 0;
-      for (let r = 0; r < repeats; r++) {
-        for (let s = 0; s < skills.length; s++) {
-          const skill = skills[s];
-          instances.push({
-            instanceId: `row-${rowIndex + 1}-rep-${r}-skill-${skill.id}`,
-            skillId: skill.id,
-            name: skill.name,
-            icon: skill.icon,
-            color: skill.color,
-            rowIndex,
-            itemIndex,
-            totalInRow,
-          });
-          itemIndex++;
-        }
-      }
-    });
-
-    return instances;
-  }, []);
-
-  // Main badge positioning and 3D depth update routine
-  const updateBadges = useCallback(
-    (sf: number, offsets: number[], vw: number) => {
-      const slotWidth = 230 * sf;
-      const centerDipWidth = 260 * sf;
-      const halfVw = vw / 2;
-
-      streamInstances.forEach((badge) => {
-        const el = badgeRefs.current[badge.instanceId];
-        if (!el) return;
-
-        const rowIndex = badge.rowIndex;
-        const totalInRow = badge.totalInRow;
-        const totalRowWidth = totalInRow * slotWidth;
-
-        // Base slot position along row
-        const baseSlotX = badge.itemIndex * slotWidth;
-
-        // Continuous right-to-left translation
-        // As offset increases, items move from +X to -X
-        const currentOffset = offsets[rowIndex] % totalRowWidth;
-        let rawX = (baseSlotX - currentOffset) % totalRowWidth;
-        if (rawX < 0) rawX += totalRowWidth;
-
-        // Center around viewport center (x = 0)
-        let x = rawX - totalRowWidth / 2;
-        if (x < -totalRowWidth / 2) x += totalRowWidth;
-        if (x > totalRowWidth / 2) x -= totalRowWidth;
-
-        // Cull elements far outside the screen bounds
-        if (Math.abs(x) > halfVw + 300) {
-          el.style.display = "none";
-          return;
-        }
-        el.style.display = "block";
-
-        // Vertical position based on row configuration
-        const baseRowY = ROW_CONFIGS[rowIndex].baseRowY * sf;
-
-        // 3D Depth Curve calculation (Z-axis) based on distance from center
-        const absX = Math.abs(x);
-        const u = Math.min(1, absX / centerDipWidth);
-        // Smooth sine/cosine interpolation: 0 at center, 1 in foreground sides
-        const k = 0.5 - 0.5 * Math.cos(Math.PI * u);
-
-        // Parametric depth properties
-        // Center/Back path: z-10 (behind z-20 cutout), scale: 0.85, opacity: 0.4, blur: 1px
-        // Foreground path: z-30 (in front of z-20), scale: 1.05, opacity: 1.0, blur: 0px
-        let zIndex = u < 0.8 ? 10 : 30;
-        let scale = 0.85 + 0.20 * k;
-        let opacity = 0.4 + 0.60 * k;
-        const blur = (1 - k) * 1;
-        // Subtle vertical parabolic arc as badges dip behind portrait
-        const curvedY = baseRowY + (1 - k) * (6 * sf);
-
-        // Edge fade calculation: smoothly dissolve as badges approach screen boundary
-        if (absX > halfVw * 0.75) {
-          const edgeProgress = Math.max(0, Math.min(1, (halfVw - absX) / (halfVw * 0.25)));
-          opacity *= edgeProgress;
-        }
-
-        // Active hover enhancement: uninterrupted continuous motion
-        const isHovered = hoveredBadgeId === badge.instanceId;
-        if (isHovered) {
-          zIndex = 40;
-          scale = 1.15;
-          opacity = 1.0;
-        }
-
-        el.style.transform = `translate3d(${x}px, ${curvedY}px, 0) scale(${scale})`;
-        el.style.opacity = `${opacity}`;
-        el.style.zIndex = `${zIndex}`;
-        el.style.filter = blur > 0 && !isHovered ? `blur(${blur}px)` : "none";
-      });
-    },
-    [hoveredBadgeId, streamInstances]
-  );
-
-  // Resize handler
-  useEffect(() => {
-    const handleResize = () => {
-      const sf = calculateScaleFactor();
-      const vw = window.innerWidth;
-      setScaleFactor(sf);
-      setViewportWidth(vw);
-      updateBadges(sf, rowOffsetsRef.current, vw);
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [calculateScaleFactor, updateBadges]);
-
-  // Initial render / reduced motion static placement
-  useEffect(() => {
-    updateBadges(scaleFactor, rowOffsetsRef.current, viewportWidth);
-  }, [prefersReducedMotion, scaleFactor, viewportWidth, updateBadges]);
-
-  // Continuous Uninterrupted 60/120fps Animation Loop
-  useAnimationFrame((time, delta) => {
-    if (prefersReducedMotion || !loaderDone) return;
-
-    // Guard against large frame jumps when tab is unfocused
-    const safeDelta = Math.min(delta, 64);
-    const slotWidth = 230 * scaleFactor;
-
-    ROW_CONFIGS.forEach((config, idx) => {
-      const skillsInRow = SKILL_STREAMS[idx].skills.length;
-      const singleRepeatWidth = skillsInRow * slotWidth;
-      // Row speed: cycles through 1 complete skillset in config.duration seconds
-      const speedPxPerMs = singleRepeatWidth / (config.duration * 1000);
-      rowOffsetsRef.current[idx] += speedPxPerMs * safeDelta;
-    });
-
-    updateBadges(scaleFactor, rowOffsetsRef.current, viewportWidth);
-  });
 
   return (
     <motion.section
@@ -269,82 +127,98 @@ export function Hero() {
       />
 
       {/* ----------------------------------------------------------------- */}
-      {/* 4. Masked 3D Stream Canvas + Portrait Cutout (Interleaved 3D)    */}
+      {/* 4. Central Portrait Cutout (z-20) - 100% Solid Opacity           */}
       {/* ----------------------------------------------------------------- */}
       <motion.div
         variants={heroItemVariants}
-        className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
-        style={{
-          maskImage:
-            "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
-        }}
+        className="relative z-[20] flex flex-col items-center justify-end pointer-events-none h-[75vh] sm:h-[84vh] max-h-[850px] opacity-100"
+        style={{ filter: "none" }}
       >
-        {/* Central Cutout Figure (z-20) */}
-        <div
-          className="relative z-20 flex flex-col items-center justify-end pointer-events-none h-[75vh] sm:h-[84vh] max-h-[850px]"
-          style={{
-            filter: "drop-shadow(0 0 25px rgba(6, 182, 212, 0.2))",
+        <Image
+          src={portraitSrc}
+          alt="Abdul Manan - Full-Stack Developer & Technical Lead"
+          width={1024}
+          height={1536}
+          priority
+          onError={() => {
+            if (portraitSrc !== "/hero.png") {
+              setPortraitSrc("/hero.png");
+            }
           }}
-        >
-          <Image
-            src={portraitSrc}
-            alt="Abdul Manan - Full-Stack Developer & Technical Lead"
-            width={1024}
-            height={1536}
-            priority
-            onError={() => {
-              if (portraitSrc !== "/hero.png") {
-                setPortraitSrc("/hero.png");
-              }
-            }}
-            className="h-full w-auto object-contain select-none"
-          />
-        </div>
-
-        {/* 4 Continuous Curved 3D Streams */}
-        {streamInstances.map((badge) => {
-          const Icon = badge.icon;
-          const isHovered = hoveredBadgeId === badge.instanceId;
-
-          return (
-            <div
-              key={badge.instanceId}
-              ref={(el) => {
-                badgeRefs.current[badge.instanceId] = el;
-              }}
-              onMouseEnter={() => setHoveredBadgeId(badge.instanceId)}
-              onMouseLeave={() => setHoveredBadgeId(null)}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto cursor-pointer select-none transition-shadow duration-200"
-            >
-              {/* Frosted Glass Finish Badge */}
-              <div
-                className={`
-                  flex items-center gap-2.5 sm:gap-3 px-5 py-2.5 rounded-xl
-                  whitespace-nowrap shadow-lg backdrop-blur-md
-                  transition-all duration-200
-                  ${
-                    isHovered
-                      ? "bg-zinc-900/90 border border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.5)] scale-115 text-cyan-50"
-                      : "bg-zinc-900/70 border border-white/10 text-zinc-200 hover:border-cyan-400/50 shadow-black/40"
-                  }
-                `}
-              >
-                <span
-                  className="text-base sm:text-lg transition-transform duration-200 flex items-center justify-center"
-                  style={{ color: isHovered ? "#38bdf8" : badge.color }}
-                >
-                  <Icon />
-                </span>
-                <span className="text-sm sm:text-base font-medium tracking-tight font-sans">
-                  {badge.name}
-                </span>
-              </div>
-            </div>
-          );
-        })}
+          className="h-full w-auto object-contain select-none pointer-events-none opacity-100"
+          style={{ filter: "none" }}
+        />
       </motion.div>
+
+      {/* ----------------------------------------------------------------- */}
+      {/* 5. 4 Infinite Marquee Flex Streams (Interleaved Depth & No Collisions) */}
+      {/* ----------------------------------------------------------------- */}
+      {STREAM_ROWS.map((row) => {
+        // Build 2 identical halves to ensure smooth, infinite seamless 0% -> -50% loop
+        // Each half has 3 repetitions of the skills array to span >4000px without blank spots
+        const half = [...row.skills, ...row.skills, ...row.skills];
+        const loopItems = [...half, ...half];
+
+        return (
+          <motion.div
+            key={row.id}
+            variants={heroItemVariants}
+            className={`absolute left-0 w-full overflow-hidden pointer-events-none ${row.zIndex} ${row.topClass}`}
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
+            }}
+          >
+            <motion.div
+              className="flex flex-row gap-6 sm:gap-8 w-max pointer-events-auto"
+              animate={prefersReducedMotion ? { x: 0 } : { x: ["0%", "-50%"] }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : {
+                      x: {
+                        repeat: Infinity,
+                        repeatType: "loop",
+                        duration: row.duration,
+                        ease: "linear",
+                      },
+                    }
+              }
+            >
+              {loopItems.map((skill, idx) => {
+                const Icon = skill.icon;
+                return (
+                  <div
+                    key={`${row.id}-${skill.id}-${idx}`}
+                    className="group relative shrink-0 cursor-pointer select-none transition-transform duration-200 hover:scale-110 hover:z-40"
+                  >
+                    {/* Badge Container with Frosted Glass Finish */}
+                    <div
+                      className="flex items-center gap-2.5 sm:gap-3 px-5 py-2.5 rounded-xl
+                                 bg-zinc-900/80 border border-white/10 text-zinc-200
+                                 whitespace-nowrap shadow-lg backdrop-blur-md
+                                 transition-all duration-200
+                                 group-hover:border-cyan-400 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.5)] group-hover:text-cyan-50"
+                    >
+                      <span
+                        className="text-base sm:text-lg transition-transform duration-200 flex items-center justify-center group-hover:text-cyan-400"
+                        style={{ color: skill.color }}
+                      >
+                        <Icon />
+                      </span>
+                      <span className="text-sm sm:text-base font-medium tracking-tight font-sans">
+                        {skill.name}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </motion.div>
+          </motion.div>
+        );
+      })}
     </motion.section>
   );
 }
