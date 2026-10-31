@@ -47,39 +47,39 @@ interface RowConfig {
 }
 
 // 4 Structured horizontal streams positioned from shoulder to knee height
-// All rows sit at z-[10] behind the central portrait figure (z-[30])
+// All rows sit at z-[10] strictly behind the central portrait figure (z-[30])
 const STREAM_ROWS: RowConfig[] = [
   {
     id: "row-1",
-    skills: STREAM_1, // Languages & Low-Level: C++, C#, Python, JavaScript, Assembly, HTML5, CSS3, SQL
+    skills: STREAM_1,
     duration: 85,
     direction: "left", // Right to Left
     zIndex: "z-[10]",
-    topClass: "top-[calc(50%-130px)] sm:top-[calc(50%-180px)]",
+    topClass: "top-[calc(50%-140px)] sm:top-[calc(50%-185px)]",
   },
   {
     id: "row-2",
-    skills: STREAM_2, // Backend & Architecture: .NET, Node.js, Express.js, Crow C++, Flask, MongoDB, SQLite, Azure SQL, REST APIs, WebSockets
+    skills: STREAM_2,
     duration: 75,
     direction: "right", // Left to Right
     zIndex: "z-[10]",
-    topClass: "top-[calc(50%-40px)] sm:top-[calc(50%-60px)]",
+    topClass: "top-[calc(50%-45px)] sm:top-[calc(50%-60px)]",
   },
   {
     id: "row-3",
-    skills: STREAM_3, // Frontend & Design: React, React Native, Next.js, MERN Stack, UI/UX Design, DOM Manipulation, Responsive Design
+    skills: STREAM_3,
     duration: 95,
     direction: "left", // Right to Left
     zIndex: "z-[10]",
-    topClass: "top-[calc(50%+45px)] sm:top-[calc(50%+60px)]",
+    topClass: "top-[calc(50%+50px)] sm:top-[calc(50%+65px)]",
   },
   {
     id: "row-4",
-    skills: STREAM_4, // Cloud & Systems: AWS, Azure, Docker, Git, VPS Hosting, DevOps, Load Balancers, System Design, Multi-threading, DSA
+    skills: STREAM_4,
     duration: 80,
     direction: "right", // Left to Right
     zIndex: "z-[10]",
-    topClass: "top-[calc(50%+130px)] sm:top-[calc(50%+180px)]",
+    topClass: "top-[calc(50%+145px)] sm:top-[calc(50%+190px)]",
   },
 ];
 
@@ -187,7 +187,7 @@ export function Hero() {
             }}
           >
             <motion.div
-              className="flex flex-row gap-6 sm:gap-8 w-max pointer-events-auto"
+              className="flex flex-row gap-8 w-max pointer-events-auto"
               animate={xAnimation}
               transition={
                 prefersReducedMotion
@@ -207,24 +207,23 @@ export function Hero() {
                 return (
                   <div
                     key={`${row.id}-${skill.id}-${idx}`}
-                    className="group relative shrink-0 cursor-pointer select-none transition-transform duration-200 hover:scale-110"
+                    className="shrink-0 cursor-pointer select-none"
                   >
-                    {/* Compact Low-Profile Glassmorphic Pill */}
+                    {/* Taller, Roomier Frosted Glass Badge with Smooth Soft Hover */}
                     <div
-                      className="flex items-center gap-2 sm:gap-2.5 px-3.5 py-1.5 sm:px-4 sm:py-2
-                                 rounded-full sm:rounded-xl
-                                 bg-zinc-900/60 border border-white/10 text-zinc-200
-                                 whitespace-nowrap shadow-lg backdrop-blur-md
-                                 transition-all duration-200
-                                 group-hover:border-cyan-400 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.5)] group-hover:text-cyan-50"
+                      className="flex items-center gap-3 px-6 py-3.5 min-h-[52px] w-max shrink-0
+                                 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-md
+                                 text-zinc-100 font-medium tracking-wide text-sm sm:text-base whitespace-nowrap shadow-md
+                                 transition-all duration-300 ease-out
+                                 hover:border-cyan-400/50 hover:bg-white/[0.08] hover:shadow-[0_0_20px_rgba(6,182,212,0.25)] hover:scale-[1.04]"
                     >
                       <span
-                        className="text-sm sm:text-base transition-transform duration-200 flex items-center justify-center group-hover:text-cyan-400"
+                        className="text-lg sm:text-xl shrink-0 flex items-center justify-center"
                         style={{ color: skill.color }}
                       >
-                        <Icon />
+                        <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                       </span>
-                      <span className="text-xs sm:text-sm font-medium tracking-wide font-sans">
+                      <span className="font-sans">
                         {skill.name}
                       </span>
                     </div>
