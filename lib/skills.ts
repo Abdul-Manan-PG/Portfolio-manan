@@ -16,6 +16,7 @@ import {
   SiVercel,
   SiGithub,
   SiPostgresql,
+  SiNextdotjs,
 } from "react-icons/si";
 import {
   TbBrandReactNative,
@@ -305,4 +306,70 @@ export const ORBITING_SKILLS: OrbitingSkill[] = [
   makeOuter("orb-apiarch", "API Architecture", 12, "Core Systems", HiOutlineBolt, "#f59e0b"),
   makeOuter("orb-dom", "DOM Manipulation", 13, "Frontend", HiOutlineCodeBracket, "#facc15"),
   makeOuter("orb-responsive", "Responsive Design", 14, "Frontend", HiOutlineDevicePhoneMobile, "#38bdf8"),
+];
+
+// =================================================================
+// 4-Row Curved 3D Continuous Skill Streams
+// =================================================================
+export interface StreamSkill {
+  id: string;
+  name: string;
+  icon: IconType;
+  color: string;
+}
+
+// Stream 1 (Languages & Low-Level): C++, Python, JavaScript, Assembly, HTML5, CSS3, SQL
+export const STREAM_1: StreamSkill[] = [
+  { id: "s1-cpp", name: "C++", icon: SiCplusplus, color: "#3b82f6" },
+  { id: "s1-python", name: "Python", icon: SiPython, color: "#38bdf8" },
+  { id: "s1-javascript", name: "JavaScript", icon: SiJavascript, color: "#facc15" },
+  { id: "s1-assembly", name: "Assembly", icon: TbCpu, color: "#c084fc" },
+  { id: "s1-html5", name: "HTML5", icon: SiHtml5, color: "#f97316" },
+  { id: "s1-css3", name: "CSS3", icon: TbBrandCss3, color: "#38bdf8" },
+  { id: "s1-sql", name: "SQL", icon: TbSql, color: "#38bdf8" },
+];
+
+// Stream 2 (Backend & Architecture): Node.js, Express.js, Crow C++, Flask, MongoDB, SQLite, Azure SQL, REST APIs, WebSockets
+export const STREAM_2: StreamSkill[] = [
+  { id: "s2-nodejs", name: "Node.js", icon: SiNodedotjs, color: "#4ade80" },
+  { id: "s2-express", name: "Express.js", icon: SiExpress, color: "#e2e8f0" },
+  { id: "s2-crow", name: "Crow C++", icon: SiCplusplus, color: "#3b82f6" },
+  { id: "s2-flask", name: "Flask", icon: SiFlask, color: "#cbd5e1" },
+  { id: "s2-mongodb", name: "MongoDB", icon: SiMongodb, color: "#22c55e" },
+  { id: "s2-sqlite", name: "SQLite", icon: SiSqlite, color: "#60a5fa" },
+  { id: "s2-azuresql", name: "Azure SQL", icon: SiPostgresql, color: "#60a5fa" },
+  { id: "s2-rest", name: "REST APIs", icon: TbApi, color: "#38bdf8" },
+  { id: "s2-websockets", name: "WebSockets", icon: TbPlugConnected, color: "#fbbf24" },
+];
+
+// Stream 3 (Frontend & Design): React, React Native, Next.js, MERN Stack, UI/UX Design, DOM Manipulation, Responsive Design
+export const STREAM_3: StreamSkill[] = [
+  { id: "s3-react", name: "React", icon: SiReact, color: "#61dafb" },
+  { id: "s3-reactnative", name: "React Native", icon: TbBrandReactNative, color: "#38bdf8" },
+  { id: "s3-nextjs", name: "Next.js", icon: SiNextdotjs, color: "#ffffff" },
+  { id: "s3-mern", name: "MERN Stack", icon: SiReact, color: "#61dafb" },
+  { id: "s3-uiux", name: "UI/UX Design", icon: SiFigma, color: "#f43f5e" },
+  { id: "s3-dom", name: "DOM Manipulation", icon: HiOutlineCodeBracket, color: "#facc15" },
+  { id: "s3-responsive", name: "Responsive Design", icon: HiOutlineDevicePhoneMobile, color: "#38bdf8" },
+];
+
+// Stream 4 (Cloud & Systems): AWS, Azure, Docker, Git, VPS Hosting, DevOps, Load Balancers, System Design, Multi-threading, DSA
+export const STREAM_4: StreamSkill[] = [
+  { id: "s4-aws", name: "AWS", icon: FaAws, color: "#f59e0b" },
+  { id: "s4-azure", name: "Azure", icon: VscAzure, color: "#38bdf8" },
+  { id: "s4-docker", name: "Docker", icon: SiDocker, color: "#38bdf8" },
+  { id: "s4-git", name: "Git", icon: SiGit, color: "#f97316" },
+  { id: "s4-vps", name: "VPS Hosting", icon: HiOutlineServer, color: "#a855f7" },
+  { id: "s4-devops", name: "DevOps", icon: HiOutlineArrowPath, color: "#10b981" },
+  { id: "s4-loadbalancers", name: "Load Balancers", icon: TbNetwork, color: "#38bdf8" },
+  { id: "s4-systemdesign", name: "System Design", icon: HiOutlineSquare3Stack3D, color: "#a855f7" },
+  { id: "s4-multithreading", name: "Multi-threading", icon: HiOutlineCpuChip, color: "#38bdf8" },
+  { id: "s4-dsa", name: "DSA", icon: TbBinaryTree, color: "#ec4899" },
+];
+
+export const SKILL_STREAMS = [
+  { row: 1, duration: 30, baseRowY: -130, skills: STREAM_1 },
+  { row: 2, duration: 22, baseRowY: -20, skills: STREAM_2 },
+  { row: 3, duration: 36, baseRowY: 90, skills: STREAM_3 },
+  { row: 4, duration: 26, baseRowY: 200, skills: STREAM_4 },
 ];
