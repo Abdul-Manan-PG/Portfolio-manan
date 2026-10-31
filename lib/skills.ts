@@ -17,7 +17,7 @@ import {
   SiGithub,
   SiPostgresql,
   SiNextdotjs,
-  SiDotnet,
+  SiTypescript,
 } from "react-icons/si";
 import {
   TbBrandReactNative,
@@ -311,7 +311,7 @@ export const ORBITING_SKILLS: OrbitingSkill[] = [
 ];
 
 // =================================================================
-// 4-Row Curved 3D Continuous Skill Streams
+// Master Skill Pool for 8-Row Marquee Grid
 // =================================================================
 export interface StreamSkill {
   id: string;
@@ -320,60 +320,63 @@ export interface StreamSkill {
   color: string;
 }
 
-// Stream 1 (Randomized stack & length): React, Multi-threading, Python, Docker, C#, Load Balancers, MongoDB, Git, Responsive Design
-export const STREAM_1: StreamSkill[] = [
-  { id: "s1-react", name: "React", icon: SiReact, color: "#61dafb" },
-  { id: "s1-multithreading", name: "Multi-threading", icon: HiOutlineCpuChip, color: "#38bdf8" },
-  { id: "s1-python", name: "Python", icon: SiPython, color: "#38bdf8" },
-  { id: "s1-docker", name: "Docker", icon: SiDocker, color: "#38bdf8" },
-  { id: "s1-csharp", name: "C#", icon: TbBrandCSharp, color: "#a855f7" },
-  { id: "s1-loadbalancers", name: "Load Balancers", icon: TbNetwork, color: "#38bdf8" },
-  { id: "s1-mongodb", name: "MongoDB", icon: SiMongodb, color: "#22c55e" },
-  { id: "s1-git", name: "Git", icon: SiGit, color: "#f97316" },
-  { id: "s1-responsive", name: "Responsive Design", icon: HiOutlineDevicePhoneMobile, color: "#38bdf8" },
+// Full inventory of 22 skills (requested set including TypeScript)
+const ALL_SKILLS: StreamSkill[] = [
+  { id: "javascript", name: "JavaScript", icon: SiJavascript, color: "#facc15" },
+  { id: "typescript", name: "TypeScript", icon: SiTypescript, color: "#3178c6" },
+  { id: "react", name: "React", icon: SiReact, color: "#61dafb" },
+  { id: "nextjs", name: "Next.js", icon: SiNextdotjs, color: "#ffffff" },
+  { id: "nodejs", name: "Node.js", icon: SiNodedotjs, color: "#4ade80" },
+  { id: "mongodb", name: "MongoDB", icon: SiMongodb, color: "#22c55e" },
+  { id: "mern", name: "MERN Stack", icon: SiReact, color: "#61dafb" },
+  { id: "csharp", name: "C#", icon: TbBrandCSharp, color: "#a855f7" },
+  { id: "cpp", name: "C++", icon: SiCplusplus, color: "#3b82f6" },
+  { id: "dsa", name: "DSA", icon: TbBinaryTree, color: "#ec4899" },
+  { id: "git", name: "Git", icon: SiGit, color: "#f97316" },
+  { id: "aws", name: "AWS", icon: FaAws, color: "#f59e0b" },
+  { id: "azure", name: "Azure", icon: VscAzure, color: "#38bdf8" },
+  { id: "azuresql", name: "Azure SQL", icon: SiPostgresql, color: "#60a5fa" },
+  { id: "sysdesign", name: "System Design", icon: HiOutlineSquare3Stack3D, color: "#a855f7" },
+  { id: "loadbalancers", name: "Load Balancers", icon: TbNetwork, color: "#38bdf8" },
+  { id: "uiux", name: "UI/UX Design", icon: SiFigma, color: "#f43f5e" },
+  { id: "dom", name: "DOM Manipulation", icon: HiOutlineCodeBracket, color: "#facc15" },
+  { id: "html5", name: "HTML5", icon: SiHtml5, color: "#f97316" },
+  { id: "css3", name: "CSS3", icon: TbBrandCss3, color: "#38bdf8" },
+  { id: "responsive", name: "Responsive Design", icon: HiOutlineDevicePhoneMobile, color: "#38bdf8" },
+  { id: "vps", name: "VPS Hosting", icon: HiOutlineServer, color: "#a855f7" },
 ];
 
-// Stream 2 (Randomized stack & length): C++, DOM Manipulation, Node.js, AWS, System Design, SQL, Next.js, WebSockets, Assembly
-export const STREAM_2: StreamSkill[] = [
-  { id: "s2-cpp", name: "C++", icon: SiCplusplus, color: "#3b82f6" },
-  { id: "s2-dom", name: "DOM Manipulation", icon: HiOutlineCodeBracket, color: "#facc15" },
-  { id: "s2-nodejs", name: "Node.js", icon: SiNodedotjs, color: "#4ade80" },
-  { id: "s2-aws", name: "AWS", icon: FaAws, color: "#f59e0b" },
-  { id: "s2-systemdesign", name: "System Design", icon: HiOutlineSquare3Stack3D, color: "#a855f7" },
-  { id: "s2-sql", name: "SQL", icon: TbSql, color: "#38bdf8" },
-  { id: "s2-nextjs", name: "Next.js", icon: SiNextdotjs, color: "#ffffff" },
-  { id: "s2-websockets", name: "WebSockets", icon: TbPlugConnected, color: "#fbbf24" },
-  { id: "s2-assembly", name: "Assembly", icon: TbCpu, color: "#c084fc" },
+// Deterministic shuffle using a seed so each row gets a unique but stable order
+function seededShuffle(arr: StreamSkill[], seed: number): StreamSkill[] {
+  const a = [...arr];
+  let s = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 16807 + 7) % 2147483647;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Build 8 rows, each with a unique shuffle of the full skillset
+export const MARQUEE_ROWS: StreamSkill[][] = Array.from({ length: 8 }, (_, i) =>
+  seededShuffle(ALL_SKILLS, (i + 1) * 31)
+);
+
+// Row animation speeds (seconds per full loop) and directions
+export const ROW_SPEEDS = [40, 55, 48, 62, 45, 58, 42, 52];
+export const ROW_DIRECTIONS: ("left" | "right")[] = [
+  "left", "right", "left", "right", "left", "right", "left", "right",
 ];
 
-// Stream 3 (Randomized stack & length): .NET, React Native, Flask, REST APIs, Azure, UI/UX Design, Crow C++, DSA, Azure SQL
-export const STREAM_3: StreamSkill[] = [
-  { id: "s3-dotnet", name: ".NET", icon: SiDotnet, color: "#818cf8" },
-  { id: "s3-reactnative", name: "React Native", icon: TbBrandReactNative, color: "#38bdf8" },
-  { id: "s3-flask", name: "Flask", icon: SiFlask, color: "#cbd5e1" },
-  { id: "s3-rest", name: "REST APIs", icon: TbApi, color: "#38bdf8" },
-  { id: "s3-azure", name: "Azure", icon: VscAzure, color: "#38bdf8" },
-  { id: "s3-uiux", name: "UI/UX Design", icon: SiFigma, color: "#f43f5e" },
-  { id: "s3-crow", name: "Crow C++", icon: SiCplusplus, color: "#3b82f6" },
-  { id: "s3-dsa", name: "DSA", icon: TbBinaryTree, color: "#ec4899" },
-  { id: "s3-azuresql", name: "Azure SQL", icon: SiPostgresql, color: "#60a5fa" },
-];
-
-// Stream 4 (Randomized stack & length): JavaScript, VPS Hosting, HTML5, MERN Stack, CSS3, DevOps, Express.js, SQLite
-export const STREAM_4: StreamSkill[] = [
-  { id: "s4-javascript", name: "JavaScript", icon: SiJavascript, color: "#facc15" },
-  { id: "s4-vps", name: "VPS Hosting", icon: HiOutlineServer, color: "#a855f7" },
-  { id: "s4-html5", name: "HTML5", icon: SiHtml5, color: "#f97316" },
-  { id: "s4-mern", name: "MERN Stack", icon: SiReact, color: "#61dafb" },
-  { id: "s4-css3", name: "CSS3", icon: TbBrandCss3, color: "#38bdf8" },
-  { id: "s4-devops", name: "DevOps", icon: HiOutlineArrowPath, color: "#10b981" },
-  { id: "s4-express", name: "Express.js", icon: SiExpress, color: "#e2e8f0" },
-  { id: "s4-sqlite", name: "SQLite", icon: SiSqlite, color: "#60a5fa" },
-];
-
-export const SKILL_STREAMS = [
-  { row: 1, duration: 30, baseRowY: -130, skills: STREAM_1 },
-  { row: 2, duration: 22, baseRowY: -20, skills: STREAM_2 },
-  { row: 3, duration: 36, baseRowY: 90, skills: STREAM_3 },
-  { row: 4, duration: 26, baseRowY: 200, skills: STREAM_4 },
-];
+// Legacy exports kept so existing SkillCard.tsx and other imports do not break
+export const STREAM_1 = MARQUEE_ROWS[0];
+export const STREAM_2 = MARQUEE_ROWS[1];
+export const STREAM_3 = MARQUEE_ROWS[2];
+export const STREAM_4 = MARQUEE_ROWS[3];
+export const SKILL_STREAMS = MARQUEE_ROWS.map((skills, i) => ({
+  row: i + 1,
+  duration: ROW_SPEEDS[i],
+  baseRowY: 0,
+  skills,
+}));
