@@ -1,94 +1,71 @@
 "use client";
 
-import React, { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import React, { forwardRef } from "react";
 import { Skill } from "@/lib/skills";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-interface SkillCardProps {
+export interface SkillCardProps {
   skill: Skill;
   className?: string;
   isAbsolute?: boolean;
+  style?: React.CSSProperties;
 }
 
-export function SkillCard({ skill, className = "", isAbsolute = true }: SkillCardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
+export const SkillCard = forwardRef<HTMLDivElement, SkillCardProps>(
+  ({ skill, className = "", isAbsolute = true, style = {} }, ref) => {
+    const IconComponent = skill.icon;
 
-  // Size styling variations
-  const sizeClasses = {
-    sm: "px-3 py-1.5 text-xs gap-1.5",
-    md: "px-4 py-2 text-sm gap-2",
-    lg: "px-5 py-2.5 text-base gap-2.5 font-medium",
-  }[skill.size];
+    // Size variants
+    const sizeClasses = {
+      sm: "px-3 py-1.5 text-xs gap-2",
+      md: "px-4 py-2 text-sm gap-2.5",
+      lg: "px-5 py-2.5 text-base gap-3 font-medium",
+    }[skill.size];
 
-  const iconSizes = {
-    sm: "w-3.5 h-3.5",
-    md: "w-4 h-4",
-    lg: "w-5 h-5",
-  }[skill.size];
+    const iconSizes = {
+      sm: "text-base",
+      md: "text-lg",
+      lg: "text-xl",
+    }[skill.size];
 
-  // GSAP idle subtle float animation
-  useGSAP(
-    () => {
-      if (prefersReducedMotion || !cardRef.current) return;
-
-      const randomY = 6 + Math.random() * 6;
-      const randomDuration = 2.5 + Math.random() * 1.5;
-      const randomDelay = Math.random() * 1.5;
-
-      gsap.to(cardRef.current, {
-        y: `-=${randomY}`,
-        rotation: `+=${Math.random() > 0.5 ? 1.5 : -1.5}`,
-        duration: randomDuration,
-        delay: randomDelay,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
-    },
-    { scope: cardRef, dependencies: [prefersReducedMotion] }
-  );
-
-  return (
-    <div
-      ref={cardRef}
-      style={{
-        ...(isAbsolute
-          ? {
-              left: `${skill.position.x}%`,
-              top: `${skill.position.y}%`,
-            }
-          : {}),
-        transform: `rotate(${skill.rotation}deg)`,
-      }}
-      className={`
-        ${isAbsolute ? "absolute hidden lg:inline-flex" : "inline-flex"}
-        skill-card items-center rounded-2xl
-        border border-white/10 bg-zinc-900/80 backdrop-blur-md
-        text-zinc-200 shadow-lg shadow-black/20
-        transition-all duration-300 hover:scale-105 hover:border-white/30 hover:bg-zinc-800/90 hover:shadow-cyan-500/10 hover:shadow-xl
-        cursor-default select-none pointer-events-auto z-10
-        ${sizeClasses}
-        ${className}
-      `}
-    >
+    return (
       <div
-        className="flex items-center justify-center rounded-md p-1"
-        style={{ color: skill.accentColor }}
+        ref={ref}
+        data-skill-id={skill.id}
+        style={{
+          ...(isAbsolute
+            ? {
+                left: `${skill.position.x}%`,
+                top: `${skill.position.y}%`,
+              }
+            : {}),
+          transform: `rotate(${skill.rotation}deg)`,
+          ...style,
+        }}
+        className={`
+          skill-card group
+          ${isAbsolute ? "absolute hidden lg:inline-flex" : "inline-flex"}
+          items-center rounded-2xl glass
+          text-zinc-100 shadow-[0_8px_30px_rgba(0,0,0,0.4)]
+          transition-all duration-300 ease-out
+          hover:-translate-y-1.5 hover:scale-[1.04]
+          hover:border-accent-purple/50 hover:shadow-[0_0_25px_rgba(139,92,246,0.35)]
+          cursor-default select-none pointer-events-auto z-20
+          ${sizeClasses}
+          ${className}
+        `}
       >
-        <svg
-          className={iconSizes}
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
+        <span
+          className={`flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${iconSizes}`}
+          style={{ color: skill.accentColor }}
         >
-          <path d={skill.icon} />
-        </svg>
+          <IconComponent />
+        </span>
+        <span className="font-sans tracking-tight text-zinc-100 whitespace-nowrap">
+          {skill.name}
+        </span>
       </div>
-      <span className="tracking-tight text-zinc-100 whitespace-nowrap">{skill.name}</span>
-    </div>
-  );
-}
+    );
+  }
+);
 
+SkillCard.displayName = "SkillCard";
