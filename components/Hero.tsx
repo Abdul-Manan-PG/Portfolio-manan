@@ -74,7 +74,7 @@ export default function Hero() {
       if (!live) return;
       const y = scrollY;
       const p = clamp(y / (vh * 0.9));
-      const wide = vw > 900;
+      const wide = vw >= 768;
       intro.classList.toggle("show-intro", y > vh * 0.12);
       cue.classList.toggle("on", y < 24);
       chips().forEach((c, i) => {
