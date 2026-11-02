@@ -1,221 +1,287 @@
 "use client";
 
-import React, { useState } from "react";
 import Image from "next/image";
-import {
-  MARQUEE_ROWS,
-  ROW_SPEEDS,
-  ROW_DIRECTIONS,
-} from "@/lib/skills";
+import { useEffect, useRef, useState } from "react";
+import { SKILLS } from "@/lib/skills";
 
-export function Hero() {
-  const [portraitSrc, setPortraitSrc] = useState("/images/hero-portrait.png");
+const GOLDEN = 2.39996; // golden angle: spreads the incoming logos evenly
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-  return (
-    <section
-      id="hero"
-      className="relative min-h-screen w-full overflow-hidden flex items-center justify-center bg-[#07090E] select-none"
-    >
-      {/* ============================================================= */}
-      {/* 1. Volumetric Dual-Layer Atmospheric Backlight (z-1, z-2)     */}
-      {/* ============================================================= */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] sm:w-[850px] sm:h-[850px] rounded-full bg-gradient-to-tr from-cyan-500/20 via-indigo-600/25 to-purple-600/18 blur-[140px] pointer-events-none z-[1]"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] sm:w-[480px] sm:h-[480px] rounded-full bg-cyan-400/15 blur-[100px] pointer-events-none z-[2]"
-        aria-hidden="true"
-      />
-
-      {/* ============================================================= */}
-      {/* 2. Editorial Watermark Typography: MANAN (z-5)                */}
-      {/* ============================================================= */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[5] pointer-events-none select-none text-center w-full px-4"
-        aria-hidden="true"
-      >
-        <span className="text-7xl sm:text-9xl md:text-[14rem] lg:text-[18rem] font-black tracking-tighter text-white/[0.035] sm:text-white/[0.055] uppercase leading-none block font-sans">
-          MANAN
-        </span>
-      </div>
-
-      {/* ============================================================= */}
-      {/* 3. 8-Row Crash-Proof Marquee Skill Card Grid (z-10)           */}
-      {/*    - Pure CSS hardware-accelerated transforms (translate3d)   */}
-      {/*    - Zero JS frame loops or requestAnimationFrame updates     */}
-      {/*    - Lightweight tinted glass fills (no heavy backdrop-blur)  */}
-      {/* ============================================================= */}
-      <div
-        className="absolute inset-0 z-[10] flex flex-col justify-center overflow-hidden pointer-events-none"
-        style={{
-          gap: "var(--card-gap, 8px)",
-          maskImage:
-            "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-        }}
-      >
-        {MARQUEE_ROWS.map((skills, rowIndex) => {
-          const direction = ROW_DIRECTIONS[rowIndex] || "left";
-          const speed = ROW_SPEEDS[rowIndex] || 120;
-
-          // Double duplicate is 44 cards (>10,000px width) — seamless -50% loop without DOM bloat
-          const loopItems = [...skills, ...skills];
-
-          // Brick-pattern offset: stagger alternating rows
-          const isOffset = rowIndex % 2 === 1;
-
-          return (
-            <div
-              key={`marquee-row-${rowIndex}`}
-              className="marquee-row w-full overflow-hidden pointer-events-auto"
-              style={{
-                paddingLeft: isOffset
-                  ? "calc(var(--card-min-w, 220px) / 2 + var(--card-gap, 8px) / 2)"
-                  : "0",
-              }}
-            >
-              <div
-                className={`flex w-max shrink-0 ${
-                  direction === "left"
-                    ? "animate-marquee-left"
-                    : "animate-marquee-right"
-                }`}
-                style={
-                  {
-                    gap: "var(--card-gap, 8px)",
-                    "--speed": `${speed}s`,
-                  } as React.CSSProperties
-                }
-              >
-                {loopItems.map((skill, cardIdx) => {
-                  const Icon = skill.icon;
-                  return (
-                    <div
-                      key={`r${rowIndex}-${skill.id}-${cardIdx}`}
-                      className="shrink-0 flex items-center cursor-default select-none"
-                      style={
-                        {
-                          height: "var(--card-h, 96px)",
-                          minWidth: "var(--card-min-w, 220px)",
-                          padding: "0 var(--card-px, 32px)",
-                          borderRadius: "var(--card-radius, 20px)",
-                          gap: "16px",
-                          /* Lightweight, crash-proof styling: solid/tinted fill without heavy per-card blur */
-                          background: "rgba(18, 20, 29, 0.72)",
-                          border: "1px solid rgba(255, 255, 255, 0.08)",
-                          whiteSpace: "nowrap",
-                          transition:
-                            "transform 250ms ease-out, border-color 250ms ease-out, box-shadow 250ms ease-out, background 250ms ease-out",
-                          "--skill-color": skill.color,
-                        } as React.CSSProperties
-                      }
-                      onMouseEnter={(e) => {
-                        const el = e.currentTarget;
-                        el.style.transform = "scale(1.05) translateY(-3px)";
-                        el.style.borderColor = skill.color;
-                        el.style.boxShadow = `0 0 24px ${skill.color}45`;
-                        el.style.background = "rgba(25, 30, 44, 0.9)";
-                      }}
-                      onMouseLeave={(e) => {
-                        const el = e.currentTarget;
-                        el.style.transform = "";
-                        el.style.borderColor = "rgba(255, 255, 255, 0.08)";
-                        el.style.boxShadow = "";
-                        el.style.background = "rgba(18, 20, 29, 0.72)";
-                      }}
-                    >
-                      {/* Icon */}
-                      <span
-                        className="shrink-0 flex items-center justify-center"
-                        style={{ color: skill.color }}
-                      >
-                        <Icon
-                          style={{
-                            width: "var(--card-icon, 40px)",
-                            height: "var(--card-icon, 40px)",
-                          }}
-                        />
-                      </span>
-
-                      {/* Label */}
-                      <span
-                        className="font-sans font-medium text-zinc-100 tracking-wide"
-                        style={{ fontSize: "var(--card-label, 22px)" }}
-                      >
-                        {skill.name}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* ============================================================= */}
-      {/* 4. Radial Proximity Dimming behind portrait (z-15)            */}
-      {/* ============================================================= */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] sm:w-[600px] sm:h-[600px] rounded-full pointer-events-none z-[15]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(7,9,14,0.6) 0%, rgba(7,9,14,0.3) 45%, transparent 70%)",
-        }}
-        aria-hidden="true"
-      />
-
-      {/* ============================================================= */}
-      {/* 5. Soft Elliptical Floor Shadow Under Shoes (z-19)            */}
-      {/* ============================================================= */}
-      <div
-        className="absolute bottom-6 sm:bottom-12 left-1/2 -translate-x-1/2 w-64 sm:w-80 md:w-96 h-12 rounded-[100%] scale-y-25 blur-md pointer-events-none z-[19]"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 50%, transparent 80%)",
-        }}
-        aria-hidden="true"
-      />
-
-      {/* ============================================================= */}
-      {/* 6. Central Portrait Cutout (z-30) — 100% Solid Opacity        */}
-      {/* ============================================================= */}
-      <div
-        className="relative z-[30] flex flex-col items-center justify-end pointer-events-none h-[75vh] sm:h-[84vh] max-h-[850px] opacity-100"
-        style={{ filter: "none" }}
-      >
-        <Image
-          src={portraitSrc}
-          alt="Abdul Manan - Full-Stack Developer & Technical Lead"
-          width={1024}
-          height={1536}
-          priority
-          onError={() => {
-            if (portraitSrc !== "/hero.png") {
-              setPortraitSrc("/hero.png");
-            }
-          }}
-          className="h-full w-auto object-contain select-none pointer-events-none opacity-100"
-          style={{ filter: "none" }}
-        />
-      </div>
-
-      {/* ============================================================= */}
-      {/* 7. Vignette Overlay (z-35)                                    */}
-      {/* ============================================================= */}
-      <div
-        className="absolute inset-0 pointer-events-none z-[35]"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, transparent 40%, rgba(7,9,14,0.45) 100%)",
-        }}
-        aria-hidden="true"
-      />
-    </section>
-  );
+/** Position a chip relative to the stage centre (chips are anchored at 50% / 50%). */
+function place(el: HTMLElement, x: number, y: number, s = 1, r = 0) {
+  el.style.transform = `translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) scale(${s}) rotate(${r}deg)`;
 }
 
-// Re-export as SkillsHero for drop-in compatibility
-export const SkillsHero = Hero;
+const cssVar = (name: string, v: string | number) => ({ [name]: v }) as React.CSSProperties;
+
+export default function Hero() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const loaderRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const pctRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const flashRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLElement>(null);
+  const cueRef = useRef<HTMLDivElement>(null);
+  const chipRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const stage = stageRef.current!;
+    const photo = photoRef.current!;
+    const intro = introRef.current!;
+    const cue = cueRef.current!;
+    const chips = () => chipRefs.current.filter(Boolean) as HTMLDivElement[];
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let alive = true;
+    let live = false;
+    let ticking = false;
+    let vw = innerWidth;
+    let vh = innerHeight;
+    let pos: [number, number][] = [];
+
+    // Every refresh starts at the top, with scrolling locked until the intro finishes.
+    history.scrollRestoration = "manual";
+    scrollTo(0, 0);
+    document.documentElement.style.overflow = "hidden";
+
+    const wait = async (ms: number) => {
+      await sleep(ms);
+      if (!alive) throw new Error("cancelled");
+    };
+
+    /** Final resting positions: two arcs of logos on either side of the photo. */
+    const layout = () => {
+      vw = innerWidth;
+      vh = innerHeight;
+      const mobile = vw < 640;
+      let h = Math.min(vh * 0.8, vw * 0.8 * 1.5);
+      if (vw <= 900) h = Math.min(vh * 0.62, vw * 0.9 * 1.5);
+      const cs = mobile ? 42 : 58;
+      const halfW = h / 1.5 / 2;
+      const n = Math.ceil(SKILLS.length / 2);
+      stage.style.setProperty("--ph", `${h}px`);
+      stage.style.setProperty("--cs", `${cs}px`);
+      pos = SKILLS.map((_, i) => {
+        const side = i % 2 ? 1 : -1;
+        const k = i >> 1;
+        const t = (k + 0.5) / n;
+        const bulge = 1 - Math.pow(2 * t - 1, 2);
+        const x = side * (halfW * (mobile ? 0.6 : 1) + cs * 0.8 + bulge * (mobile ? 14 : 80) + (k % 2) * (mobile ? 0 : 36));
+        return [x, (t - 0.5) * h * 0.88] as [number, number];
+      });
+      if (live) update();
+    };
+
+    /** Scroll choreography: logos fall away, photo drifts right, intro reveals. */
+    const update = () => {
+      ticking = false;
+      if (!live) return;
+      const y = scrollY;
+      const p = clamp(y / (vh * 0.9));
+      const wide = vw > 900;
+      intro.classList.toggle("show-intro", y > vh * 0.12);
+      cue.classList.toggle("on", y < 24);
+      chips().forEach((c, i) => {
+        const q = clamp(p * 1.25 - (i % 6) * 0.03);
+        const dy = q * q * vh * (1.1 + (i % 5) * 0.15);
+        place(c, pos[i][0] * (1 + q * 0.25), pos[i][1] + dy, 1 - q * 0.3, (i % 2 ? 1 : -1) * q * 50);
+        c.style.opacity = String(1 - clamp(q * 1.3));
+      });
+      photo.style.transform = `translate(calc(-50% + ${wide ? p * vw * 0.2 : 0}px),-50%) scale(${1 - p * 0.1})`;
+      photo.style.opacity = String(wide ? 1 : 1 - p * 0.55);
+      stage.style.setProperty("--fade", String(p));
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    const run = async () => {
+      const list = chips();
+      const track = trackRef.current!;
+      const fill = fillRef.current!;
+      const pct = pctRef.current!;
+      const loader = loaderRef.current!;
+      const R = Math.hypot(vw, vh) * 0.6;
+
+      // 1) Logos fly in and bump into the loader bar
+      if (!reduce) {
+        list.forEach((c, i) => {
+          c.style.transition = "none";
+          place(c, Math.cos(i * GOLDEN) * R, Math.sin(i * GOLDEN) * R, 0.6, 0);
+        });
+        await wait(250);
+        let done = 0;
+        list.forEach((c, i) =>
+          setTimeout(() => {
+            if (!alive) return;
+            c.style.transition = "transform .85s cubic-bezier(.5,0,.9,.45),opacity .2s";
+            c.style.opacity = "1";
+            place(c, Math.cos(i * GOLDEN) * 9, Math.sin(i * GOLDEN) * 2.4, 0.7, i % 2 ? 200 : -200);
+            setTimeout(() => {
+              if (!alive) return;
+              c.style.transition = "opacity .15s, transform .15s";
+              c.style.opacity = "0";
+              place(c, 0, 0, 0.2, 0);
+              done++;
+              const p = Math.round((done / list.length) * 100);
+              fill.style.width = `${p}%`;
+              pct.textContent = `${p}%`;
+              track.classList.add("hit");
+              setTimeout(() => track.classList.remove("hit"), 130);
+            }, 840);
+          }, i * 190)
+        );
+        await wait(list.length * 190 + 1100);
+      }
+
+      // 2) 100% then vibrate
+      fill.style.width = "100%";
+      pct.textContent = "100%";
+      loader.classList.add("shake");
+      await wait(reduce ? 100 : 900);
+      loader.classList.remove("shake");
+      loader.classList.add("out");
+
+      // 3) Blast: flash, shockwave, sparks, then logos burst to their positions
+      flashRef.current?.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 700, easing: "ease-out" });
+      ringRef.current?.animate(
+        [{ opacity: 0.9, transform: "scale(1)" }, { opacity: 0, transform: "scale(40)" }],
+        { duration: 1000, easing: "cubic-bezier(.1,.7,.3,1)" }
+      );
+      for (let i = 0; i < 36; i++) {
+        const s = document.createElement("i");
+        s.className = "spark";
+        const color = i % 3 === 0 ? "var(--ink)" : "var(--signal)";
+        s.style.background = color;
+        s.style.boxShadow = `0 0 12px ${color}`;
+        stage.appendChild(s);
+        const a = Math.random() * Math.PI * 2;
+        const d = 120 + Math.random() * Math.max(vw, vh) * 0.6;
+        s.animate(
+          [
+            { transform: "translate(0,0) scale(1)", opacity: 1 },
+            { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(0)`, opacity: 0 },
+          ],
+          { duration: 800 + Math.random() * 700, easing: "cubic-bezier(.1,.8,.3,1)" }
+        ).onfinish = () => s.remove();
+      }
+      list.forEach((c) => {
+        c.style.transition = "none";
+        c.style.opacity = "0";
+        place(c, 0, 0, 0.2, 540);
+      });
+      void stage.offsetWidth; // force reflow so the next transition animates
+      list.forEach((c, i) => {
+        c.style.transition = `transform 1.3s cubic-bezier(.16,1.35,.3,1) ${i * 20}ms, opacity .3s ${i * 20}ms`;
+        c.style.opacity = "1";
+        place(c, pos[i][0], pos[i][1], 1, 0);
+      });
+      photo.style.opacity = "1";
+      photo.classList.add("on");
+
+      // 4) Hand over to scroll
+      await wait(1900);
+      setLoaded(true);
+      list.forEach((c) => {
+        c.style.transition = "none";
+        c.classList.add("float");
+      });
+      live = true;
+      document.documentElement.style.overflow = "";
+      cue.classList.add("on");
+      update();
+    };
+
+    layout();
+    addEventListener("resize", layout);
+    addEventListener("scroll", onScroll, { passive: true });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      if (alive) run().catch(() => {});
+    });
+
+    return () => {
+      alive = false;
+      removeEventListener("resize", layout);
+      removeEventListener("scroll", onScroll);
+      document.documentElement.style.overflow = "";
+    };
+  }, []);
+
+  return (
+    <header className="hero">
+      <div className="stage" ref={stageRef}>
+        <div className="photo" ref={photoRef}>
+          <div className="photo-in">
+            <div className="floor" />
+            <Image src="/manan.webp" alt="Abdul Manan in a navy suit" width={733} height={1100} priority />
+          </div>
+        </div>
+
+        {SKILLS.map((s, i) => (
+          <div key={s.name} className="chip" ref={(el) => { chipRefs.current[i] = el; }} style={cssVar("--c", s.color)}>
+            <div className="chip-in" style={{ animationDelay: `${-i * 0.37}s` }}>
+              <div className="ico">{s.glyph}</div>
+              <small>{s.name}</small>
+            </div>
+          </div>
+        ))}
+
+        <div className="ring" ref={ringRef} />
+        <div className="flash" ref={flashRef} />
+
+        {!loaded && (
+          <div className="loader" ref={loaderRef}>
+            <div className="lbl">booting portfolio…</div>
+            <div className="track" ref={trackRef}>
+              <div className="fill" ref={fillRef} />
+            </div>
+            <div className="pct" ref={pctRef}>0%</div>
+          </div>
+        )}
+
+        <section className="intro" ref={introRef}>
+          <div className="pill rv" style={cssVar("--d", ".1s")}><b /> Open to internships &amp; collaborations</div>
+          <h1>
+            <span className="w" style={cssVar("--i", 0)}>AI</span>
+            <span className="w" style={cssVar("--i", 1)}>Software</span>
+            <span className="w" style={cssVar("--i", 2)}>Engineer</span>
+            <span className="w" style={cssVar("--i", 3)}>&amp;</span>
+            <span className="route-wrap">
+              <span className="w" style={cssVar("--i", 4)}>System</span>
+              <span className="w" style={cssVar("--i", 5)}>Architect</span>
+              <svg className="route-line" viewBox="0 0 310 24" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 6 15 Q 85 4, 160 16 T 304 12" stroke="var(--signal)" strokeWidth="2" strokeLinecap="round" pathLength="1" />
+                <circle cx="6" cy="15" r="3.5" fill="var(--signal)" />
+                <circle cx="160" cy="16" r="3" fill="var(--signal)" />
+                <circle cx="304" cy="12" r="3.5" fill="var(--signal)" />
+              </svg>
+            </span>
+          </h1>
+          <p className="sub rv" style={cssVar("--d", ".8s")}>
+            <b>Abdul Manan</b> designs high-performance systems in C++, Express and Python, then ships them as products people use, like MessPro with 600+ active users.
+          </p>
+          <div className="row rv" style={cssVar("--d", "1s")}>
+            <a className="shim" href="#skills">Explore my skills ↓</a>
+            <a className="ghost" href="mailto:manan12345ch@gmail.com">Contact</a>
+          </div>
+          <div className="stats rv" style={cssVar("--d", "1.2s")}>
+            <div><b>600+</b>live users</div>
+            <div><b>2</b>hostels served</div>
+            <div><b>{SKILLS.length}</b>technologies</div>
+          </div>
+        </section>
+
+        <div className="cue" ref={cueRef}><span />scroll</div>
+      </div>
+    </header>
+  );
+}

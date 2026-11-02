@@ -1,23 +1,21 @@
-import { Loader } from "@/components/Loader";
-import { Navbar } from "@/components/Navbar";
-import { SkillsHero } from "@/components/SkillsHero/SkillsHero";
-import { About } from "@/components/About";
-import { Projects } from "@/components/Projects";
-import { Contact } from "@/components/Contact";
-import { Footer } from "@/components/Footer";
+import CursorTrail from "@/components/CursorTrail";
+import Background from "@/components/Background";
+import Navbar from "@/components/Navbar";
+import Hero from "@/components/Hero";
 
-export default function Home() {
+export default function Page() {
   return (
-    <div className="relative min-h-screen bg-background text-foreground flex flex-col selection:bg-accent-purple/30 selection:text-white overflow-x-clip">
-      <Loader />
+    <>
+      <CursorTrail />
+      <Background />
       <Navbar />
-      <main className="flex-1 flex flex-col">
-        <SkillsHero />
-        <About />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+      <Hero />
+      <section className="next" id="skills">
+        <div>
+          <h2>Skills, and what I built with them</h2>
+          <p>Next section: every technology above, paired with the project it powers.</p>
+        </div>
+      </section>
+    </>
   );
 }

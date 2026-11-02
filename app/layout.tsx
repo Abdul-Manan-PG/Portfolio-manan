@@ -1,40 +1,20 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/Providers";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-poppins",
-  display: "swap",
-});
+const sans = Space_Grotesk({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "700"] });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["500"] });
 
 export const metadata: Metadata = {
-  title: "Abdul Manan | Software Engineer & Creative Developer",
-  description:
-    "Portfolio of Abdul Manan - Full-stack software engineer & creative developer crafting modern, high-performance web applications and digital experiences.",
-  openGraph: {
-    title: "Abdul Manan | Software Engineer & Creative Developer",
-    description:
-      "Portfolio of Abdul Manan - Full-stack software engineer & creative developer crafting modern, high-performance web applications and digital experiences.",
-    url: "https://abdulmanan.dev",
-    siteName: "Abdul Manan Portfolio",
-    locale: "en_US",
-    type: "website",
-  },
+  title: "Abdul Manan — AI Software Engineer & System Architect",
+  description: "Portfolio of Abdul Manan: high-performance systems, full-stack products and system architecture.",
 };
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#080C1C" };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${poppins.variable} h-full dark`}>
-      <body className="min-h-full bg-background text-foreground font-sans antialiased">
-        <Providers>{children}</Providers>
-      </body>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
