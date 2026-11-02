@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { SKILLS } from "@/lib/skills";
+import { computeLayout } from "@/lib/layout";
+import SkillIcon from "@/components/SkillIcon";
 
 const GOLDEN = 2.39996; // golden angle: spreads the incoming logos evenly
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -54,26 +56,15 @@ export default function Hero() {
       if (!alive) throw new Error("cancelled");
     };
 
-    /** Final resting positions: two arcs of logos on either side of the photo. */
+    /** Final resting positions: calculated via computeLayout for collision-free layout. */
     const layout = () => {
       vw = innerWidth;
       vh = innerHeight;
-      const mobile = vw < 640;
-      let h = Math.min(vh * 0.8, vw * 0.8 * 1.5);
-      if (vw <= 900) h = Math.min(vh * 0.62, vw * 0.9 * 1.5);
-      const cs = mobile ? 42 : 58;
-      const halfW = h / 1.5 / 2;
-      const n = Math.ceil(SKILLS.length / 2);
-      stage.style.setProperty("--ph", `${h}px`);
-      stage.style.setProperty("--cs", `${cs}px`);
-      pos = SKILLS.map((_, i) => {
-        const side = i % 2 ? 1 : -1;
-        const k = i >> 1;
-        const t = (k + 0.5) / n;
-        const bulge = 1 - Math.pow(2 * t - 1, 2);
-        const x = side * (halfW * (mobile ? 0.6 : 1) + cs * 0.8 + bulge * (mobile ? 14 : 80) + (k % 2) * (mobile ? 0 : 36));
-        return [x, (t - 0.5) * h * 0.88] as [number, number];
-      });
+      const res = computeLayout(vw, vh, SKILLS);
+      stage.style.setProperty("--ph", `${res.photoH}px`);
+      stage.style.setProperty("--cs", `${res.iconSize}px`);
+      stage.dataset.labels = res.labels;
+      pos = res.pos;
       if (live) update();
     };
 
@@ -227,9 +218,17 @@ export default function Hero() {
         </div>
 
         {SKILLS.map((s, i) => (
-          <div key={s.name} className="chip" ref={(el) => { chipRefs.current[i] = el; }} style={cssVar("--c", s.color)}>
+          <div
+            key={s.name}
+            className="chip"
+            data-cursor="hover"
+            ref={(el) => {
+              chipRefs.current[i] = el;
+            }}
+            style={cssVar("--c", s.color)}
+          >
             <div className="chip-in" style={{ animationDelay: `${-i * 0.37}s` }}>
-              <div className="ico">{s.glyph}</div>
+              <div className="ico"><SkillIcon name={s.icon} /></div>
               <small>{s.name}</small>
             </div>
           </div>
@@ -274,9 +273,9 @@ export default function Hero() {
             <a className="ghost" href="mailto:manan12345ch@gmail.com">Contact</a>
           </div>
           <div className="stats rv" style={cssVar("--d", "1.2s")}>
-            <div><b>600+</b>live users</div>
-            <div><b>2</b>hostels served</div>
-            <div><b>{SKILLS.length}</b>technologies</div>
+            <div><b>18+</b>projects</div>
+            <div><b>2+</b>years experience</div>
+            <div><b>600+</b>live users of Product</div>
           </div>
         </section>
 

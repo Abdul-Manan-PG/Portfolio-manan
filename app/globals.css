@@ -22,11 +22,9 @@ a:focus,a:focus-visible,button:focus,button:focus-visible,[tabindex]:focus,[tabi
   outline-offset:3px !important;
 }
 
-/* Custom cursor: hide native cursor on devices with fine pointer */
-@media(hover: hover) and (pointer: fine){
-  html,body,a,button,input,textarea,select,[role="button"],.chip,.shim,.ghost{
-    cursor:none !important;
-  }
+@media (hover:hover) and (pointer:fine){
+  html.has-trail, html.has-trail *{cursor:none !important}
+  html.has-trail :is(input,textarea,[contenteditable="true"]){cursor:text !important}
 }
 
 /* background: grid + aurora + spotlight + meteors */
@@ -54,8 +52,15 @@ a:focus,a:focus-visible,button:focus,button:focus-visible,[tabindex]:focus,[tabi
 .chip-in{display:flex;flex-direction:column;align-items:center;gap:4px}
 .chip.float .chip-in{animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.ico{width:var(--cs,58px);height:var(--cs,58px);border-radius:16px;display:grid;place-items:center;font:700 calc(var(--cs,58px)*.27)/1 var(--font-sans),sans-serif;letter-spacing:-.02em;background:linear-gradient(145deg,rgba(236,230,216,.12),rgba(236,230,216,.02));border:1px solid rgba(236,230,216,.2);box-shadow:0 8px 28px -6px var(--c),inset 0 1px 0 rgba(236,230,216,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--c)}
+.ico{
+  width:var(--cs,58px);height:var(--cs,58px);
+  display:block;color:var(--c);
+  filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--c) 45%,transparent));
+}
+.ico svg{display:block;width:100%;height:100%;overflow:visible}
 .chip small{font:500 10px/1 var(--font-mono),monospace;color:var(--mute);white-space:nowrap}
+.stage[data-labels="hover"] .chip small{opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
+.stage[data-labels="hover"] .chip:hover small,.stage[data-labels="hover"] .chip:focus-within small{opacity:1;transform:none}
 
 /* loader */
 .loader{position:absolute;left:50%;top:50%;z-index:4;width:min(320px,72vw);transform:translate(-50%,-50%);text-align:center;transition:opacity .5s,transform .6s cubic-bezier(.5,0,1,.5)}

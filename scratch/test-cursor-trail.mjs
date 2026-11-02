@@ -4,7 +4,7 @@ import path from "path";
 
 const EDGE_PATH = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const USER_DATA = "C:\\temp\\edge-cursor-profile-" + Date.now();
-const PORT = 9235;
+const PORT = 9245;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -39,18 +39,15 @@ class CDPClient {
     });
   }
 
+  async evaluate(expression) {
+    const res = await this.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+    return res.result?.value;
+  }
+
   async screenshot(filePath) {
     const { data } = await this.send("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync(filePath, Buffer.from(data, "base64"));
     console.log(`Saved screenshot: ${filePath}`);
-  }
-
-  async dispatchMouseMove(x, y) {
-    await this.send("Input.dispatchMouseEvent", {
-      type: "mouseMoved",
-      x,
-      y,
-    });
   }
 
   close() {
@@ -99,31 +96,39 @@ async function main() {
 
     console.log("Navigating to http://localhost:3000...");
     await client.send("Page.navigate", { url: "http://localhost:3000" });
-    await sleep(7500); // Wait for hero to land
+    await sleep(7500); // Wait for landing
 
-    console.log("Simulating dynamic mouse movement with trail...");
-    // Move along a smooth curve to demonstrate the shining ball and following line/strip
-    const startX = 400;
-    const startY = 550;
-    const endX = 720;
-    const endY = 320;
-    const steps = 40;
+    console.log("Simulating interactive cursor movement via synthetic window events...");
+    // Inject smooth cursor movement inside page context to test canvas drawing directly
+    await client.evaluate(`
+      new Promise((resolve) => {
+        let step = 0;
+        const total = 45;
+        const timer = setInterval(() => {
+          const t = step / total;
+          const x = 320 + t * 600 + Math.sin(t * Math.PI * 2) * 140;
+          const y = 520 - t * 240 + Math.cos(t * Math.PI * 2) * 90;
+          window.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true }));
+          step++;
+          if (step >= total) {
+            clearInterval(timer);
+            resolve();
+          }
+        }, 16);
+      })
+    `);
 
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      // Curved trajectory
-      const curX = Math.round(startX + (endX - startX) * t + Math.sin(t * Math.PI) * 120);
-      const curY = Math.round(startY + (endY - startY) * t - Math.sin(t * Math.PI) * 80);
-      await client.dispatchMouseMove(curX, curY);
-      await sleep(16); // ~60fps movement
-    }
+    // While the trail is active, take screenshot immediately
+    await client.evaluate(`
+      window.dispatchEvent(new MouseEvent('mousemove', { clientX: 780, clientY: 340, bubbles: true }));
+    `);
+    await sleep(20);
 
-    // Capture screenshot mid-trail
     const outPath = path.resolve("public/screenshots/cursor_trail_shining_ball.png");
     await client.screenshot(outPath);
 
     client.close();
-    console.log("Cursor trail verification complete!");
+    console.log("Captured successfully!");
   } finally {
     edge.kill();
   }
