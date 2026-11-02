@@ -206,6 +206,8 @@ html[data-theme="rams"] .ico, html:not([data-theme]) .ico{
   color:var(--ink);filter:none;transition:color .2s ease;
 }
 html[data-theme="rams"] .chip:hover .ico, html:not([data-theme]) .chip:hover .ico,
+html[data-theme="rams"] .chip-in:hover .ico, html:not([data-theme]) .chip-in:hover .ico,
+html[data-theme="rams"] .ico:hover, html:not([data-theme]) .ico:hover,
 html[data-theme="rams"] .chip:focus-within .ico, html:not([data-theme]) .chip:focus-within .ico{
   color:var(--c);
 }
@@ -245,10 +247,19 @@ html[data-theme="rams"] .theme-popover, html:not([data-theme]) .theme-popover{bo
 @keyframes bob{50%{transform:translateY(-8px)}}
 .ico{
   width:var(--cs,58px);height:var(--cs,58px);
-  display:block;color:var(--c);
+  display:flex;align-items:center;justify-content:center;color:var(--c);
   filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--c) 45%,transparent));
+  position:relative;
+  pointer-events:auto;
 }
-.ico svg{display:block;width:100%;height:100%;overflow:visible}
+.ico::before{
+  content:"";
+  position:absolute;
+  inset:-8px;
+  border-radius:50%;
+  pointer-events:auto;
+}
+.ico svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 .chip small{font:500 10px/1 var(--font-mono),monospace;color:var(--mute);white-space:nowrap}
 .stage[data-labels="hover"] .chip small{opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
 .stage[data-labels="hover"] .chip:hover small,.stage[data-labels="hover"] .chip:focus-within small{opacity:1;transform:none}
@@ -349,7 +360,8 @@ html[data-theme="rams"] .theme-popover, html:not([data-theme]) .theme-popover{bo
 
 /* intro */
 .intro{position:absolute;z-index:6;left:max(24px,6vw);top:50%;width:min(560px,88vw);transform:translateY(-50%);pointer-events:none}
-.intro>*{pointer-events:auto}
+.intro>*{pointer-events:none}
+.show-intro>*{pointer-events:auto}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:13px;color:var(--ink);border:1px solid var(--line);background:rgb(var(--ink-rgb) / .05);margin-bottom:22px}
 .pill b{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:ping 1.8s infinite}
 @keyframes ping{to{box-shadow:0 0 0 9px transparent}}

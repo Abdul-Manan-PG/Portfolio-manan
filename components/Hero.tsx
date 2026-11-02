@@ -248,7 +248,6 @@ export default function Hero() {
         )}
 
         <section className="intro" ref={introRef}>
-          <div className="pill rv" style={cssVar("--d", ".1s")}><b /> Open to internships &amp; collaborations</div>
           <h1>
             <span className="w" style={cssVar("--i", 0)}>AI</span>
             <span className="w" style={cssVar("--i", 1)}>Software</span>
