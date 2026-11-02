@@ -1,6 +1,7 @@
 import Background from "@/components/Background";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import SocialDock from "@/components/SocialDock";
 
 export default function Page() {
   return (
@@ -14,6 +15,7 @@ export default function Page() {
           <p>Next section: every technology above, paired with the project it powers.</p>
         </div>
       </section>
+      <SocialDock />
     </>
   );
 }

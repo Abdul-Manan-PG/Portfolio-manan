@@ -25,7 +25,6 @@ export const SKILLS: Skill[] = [
   { name: "Redis", icon: "redis", color: "#ff4438", group: "data" },
   // frontend and mobile
   { name: "React", icon: "react", color: "#61dafb", group: "frontend" },
-  { name: "Next.js", icon: "nextjs", color: "#ECE6D8", group: "frontend" },
   { name: "Flutter", icon: "flutter", color: "#54c5f8", group: "frontend" },
   { name: "HTML5", icon: "html5", color: "#ff6a3d", group: "frontend" },
   { name: "CSS3", icon: "css3", color: "#3aa0ff", group: "frontend" },
