@@ -1,23 +1,68 @@
 "use client";
+
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import ThemeSwitcher from "./ThemeSwitcher";
 
 export default function Navbar() {
-  const [show, setShow] = useState(false);
+  const pathname = usePathname();
+  const isProjectsPage = pathname === "/projects";
+  const [show, setShow] = useState(isProjectsPage);
+  const [activeSection, setActiveSection] = useState<string>(isProjectsPage ? "projects" : "");
+
   useEffect(() => {
-    const f = () => setShow(scrollY > 24);
-    f();
-    addEventListener("scroll", f, { passive: true });
-    return () => removeEventListener("scroll", f);
-  }, []);
+    if (isProjectsPage) {
+      setShow(true);
+      setActiveSection("projects");
+      return;
+    }
+
+    const handleScroll = () => {
+      setShow(window.scrollY > 24);
+
+      // Determine active section based on scroll position on home page
+      const skillsEl = document.getElementById("skills");
+      const scrollPos = window.scrollY + 160;
+
+      if (skillsEl && scrollPos >= skillsEl.offsetTop) {
+        setActiveSection("skills");
+      } else {
+        setActiveSection("");
+      }
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isProjectsPage]);
 
   return (
     <nav className={`nav${show ? " show" : ""}`} aria-label="Main">
-      <span className="logo">abdul<i>.</i>manan</span>
-      <a href="#skills">Skills</a>
-      <a href="#skills">Projects</a>
-      <a href="#skills">About</a>
-      <a className="cta" href="mailto:manan12345ch@gmail.com">Hire me</a>
+      <Link href="/" className="logo">
+        abdul<i>.</i>manan
+      </Link>
+      <Link
+        href="/#skills"
+        className={!isProjectsPage && activeSection === "skills" ? "active" : ""}
+      >
+        Skills
+      </Link>
+      <Link
+        href="/projects"
+        className={isProjectsPage ? "active" : ""}
+      >
+        Projects
+      </Link>
+      <Link
+        href="/#skills"
+        className={!isProjectsPage && activeSection === "about" ? "active" : ""}
+      >
+        About
+      </Link>
+      <a className="cta" href="mailto:manan12345ch@gmail.com">
+        Hire me
+      </a>
       <ThemeSwitcher />
     </nav>
   );

@@ -90,7 +90,17 @@ export default function SocialDock() {
     const onScroll = () => {
       // Exactly matches the hero intro reveal threshold (vh * 0.12)
       const threshold = window.innerHeight * 0.12;
-      setIsVisible(window.scrollY > threshold);
+
+      // Hide socials when scrolling down to or viewing the skills section
+      const skillsEl = document.getElementById("skills");
+      let isBeforeSkills = true;
+      if (skillsEl) {
+        const skillsRect = skillsEl.getBoundingClientRect();
+        // Disappear as soon as the skills section enters into view
+        isBeforeSkills = skillsRect.top > window.innerHeight * 0.75;
+      }
+
+      setIsVisible(window.scrollY > threshold && isBeforeSkills);
     };
 
     onScroll();

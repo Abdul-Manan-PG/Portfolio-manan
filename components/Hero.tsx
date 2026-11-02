@@ -45,6 +45,17 @@ export default function Hero() {
     let vw = innerWidth;
     let vh = innerHeight;
     let pos: [number, number][] = [];
+    const timers: (ReturnType<typeof setTimeout>)[] = [];
+
+    const setTimer = (fn: () => void, ms: number) => {
+      if (!alive) return;
+      const id = setTimeout(() => {
+        if (!alive) return;
+        fn();
+      }, ms);
+      timers.push(id);
+      return id;
+    };
 
     // Every refresh starts at the top, with scrolling locked until the intro finishes.
     history.scrollRestoration = "manual";
@@ -97,10 +108,11 @@ export default function Hero() {
 
     const run = async () => {
       const list = chips();
-      const track = trackRef.current!;
-      const fill = fillRef.current!;
-      const pct = pctRef.current!;
-      const loader = loaderRef.current!;
+      const track = trackRef.current;
+      const fill = fillRef.current;
+      const pct = pctRef.current;
+      const loader = loaderRef.current;
+      if (!track || !fill || !pct || !loader || !alive) return;
       const R = Math.hypot(vw, vh) * 0.6;
 
       // 1) Logos fly in and bump into the loader bar
@@ -110,15 +122,16 @@ export default function Hero() {
           place(c, Math.cos(i * GOLDEN) * R, Math.sin(i * GOLDEN) * R, 0.6, 0);
         });
         await wait(250);
+        if (!alive) return;
         let done = 0;
         list.forEach((c, i) =>
-          setTimeout(() => {
+          setTimer(() => {
             if (!alive) return;
             c.style.transition = "transform .85s cubic-bezier(.5,0,.9,.45),opacity .2s";
             c.style.opacity = "1";
             place(c, Math.cos(i * GOLDEN) * 9, Math.sin(i * GOLDEN) * 2.4, 0.7, i % 2 ? 200 : -200);
-            setTimeout(() => {
-              if (!alive) return;
+            setTimer(() => {
+              if (!alive || !fill || !pct || !track) return;
               c.style.transition = "opacity .15s, transform .15s";
               c.style.opacity = "0";
               place(c, 0, 0, 0.2, 0);
@@ -127,18 +140,24 @@ export default function Hero() {
               fill.style.width = `${p}%`;
               pct.textContent = `${p}%`;
               track.classList.add("hit");
-              setTimeout(() => track.classList.remove("hit"), 130);
+              setTimer(() => {
+                if (!alive || !track) return;
+                track.classList.remove("hit");
+              }, 130);
             }, 840);
           }, i * 190)
         );
         await wait(list.length * 190 + 1100);
+        if (!alive) return;
       }
 
       // 2) 100% then vibrate
+      if (!alive || !fill || !pct || !loader) return;
       fill.style.width = "100%";
       pct.textContent = "100%";
       loader.classList.add("shake");
       await wait(reduce ? 100 : 900);
+      if (!alive || !loader) return;
       loader.classList.remove("shake");
       loader.classList.add("out");
 
@@ -201,6 +220,7 @@ export default function Hero() {
 
     return () => {
       alive = false;
+      timers.forEach((t) => clearTimeout(t));
       removeEventListener("resize", layout);
       removeEventListener("scroll", onScroll);
       document.documentElement.style.overflow = "";

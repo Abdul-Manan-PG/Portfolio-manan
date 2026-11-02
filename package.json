@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:layout": "tsx scripts/check-layout.ts"
+    "check:layout": "tsx scripts/check-layout.ts",
+    "check:fastgo": "tsx scripts/check-fastgo.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

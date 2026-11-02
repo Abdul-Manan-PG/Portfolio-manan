@@ -229,8 +229,11 @@ function computeBandsLayout(vw: number, vh: number, skills: Skill[]): LayoutResu
   const labels = "hover";
   const chipH = iconSize + 8; // 40px
 
-  const topRows = [8, 7];
-  const bottomRows = [7, 7];
+  const topCount = Math.ceil(skills.length / 2);
+  const bottomCount = skills.length - topCount;
+
+  const topRows = [Math.ceil(topCount / 2), Math.floor(topCount / 2)];
+  const bottomRows = [Math.ceil(bottomCount / 2), Math.floor(bottomCount / 2)];
 
   const maxInRow = Math.max(...topRows, ...bottomRows);
   const hPitch = Math.min(46, (vw - 24 - iconSize) / (maxInRow - 1));
@@ -251,9 +254,6 @@ function computeBandsLayout(vw: number, vh: number, skills: Skill[]): LayoutResu
 
   // photo bottom must also clear cue top (vh/2 - 76) by at least 12px -> photoH <= vh - 176
   const photoH = Math.min(vh * 0.54, vw * 0.9 * 1.5, vh - 176, maxHBetweenBands);
-
-  const topCount = 15;
-  const bottomCount = 14;
 
   const positions: [number, number][] = new Array(skills.length);
 
