@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import ThemeSwitcher from "./ThemeSwitcher";
 
 export default function Navbar() {
   const [show, setShow] = useState(false);
@@ -17,6 +18,7 @@ export default function Navbar() {
       <a href="#skills">Projects</a>
       <a href="#skills">About</a>
       <a className="cta" href="mailto:manan12345ch@gmail.com">Hire me</a>
+      <ThemeSwitcher />
     </nav>
   );
 }

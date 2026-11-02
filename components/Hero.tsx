@@ -213,7 +213,7 @@ export default function Hero() {
         <div className="photo" ref={photoRef}>
           <div className="photo-in">
             <div className="floor" />
-            <Image src="/manan.webp" alt="Abdul Manan in a navy suit" width={733} height={1100} priority />
+            <Image src="/manan.webp" alt="Abdul Manan in a navy suit" width={682} height={1024} priority unoptimized />
           </div>
         </div>
 

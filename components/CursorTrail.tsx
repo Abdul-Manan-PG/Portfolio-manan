@@ -11,20 +11,10 @@ interface CursorConfig {
   maxPoints: number;
   coreRadius: number; // 2.5px radius = 5px diameter core
   haloRadius: number; // 14px radius = 28px diameter soft halo
-  ribbonHalfWidth: number; // 7.5px base half-width = 15px total ribbon width
-  ribbonGlowMultiplier: number; // 2.2x outer glow ribbon
-  spineWidth: number; // 2.8px hot core filament
   hoverScale: number; // 2.2x over interactive elements
   downScale: number; // 0.7x squeeze on pointer down
   fadeDurationMs: number; // 200ms fade in/out
-  burstCountMin: number; // 10 particles
-  burstCountMax: number; // 14 particles
-  burstDurationMs: number; // 500ms
-  burstSpeedMin: number; // 30px
-  burstSpeedMax: number; // 80px
   pulsePeriodMs: number; // 1.6s breathing cycle (scale 1.0 to 1.15)
-  defaultBone: string; // #ECE6D8
-  defaultSaffron: string; // #F2A93B
 }
 
 const CONFIG: CursorConfig = {
@@ -32,20 +22,10 @@ const CONFIG: CursorConfig = {
   maxPoints: 60,
   coreRadius: 2.5,
   haloRadius: 14,
-  ribbonHalfWidth: 7.5,
-  ribbonGlowMultiplier: 2.2,
-  spineWidth: 2.8,
   hoverScale: 2.2,
   downScale: 0.7,
   fadeDurationMs: 200,
-  burstCountMin: 10,
-  burstCountMax: 14,
-  burstDurationMs: 500,
-  burstSpeedMin: 30,
-  burstSpeedMax: 80,
   pulsePeriodMs: 1600,
-  defaultBone: "#ECE6D8",
-  defaultSaffron: "#F2A93B",
 };
 
 interface RGB {
@@ -91,26 +71,7 @@ interface TrailPoint {
   speedFactor: number;
 }
 
-interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  birth: number;
-  duration: number;
-  isSaffron: boolean;
-  size: number;
-  active: boolean;
-}
 
-interface BurstRing {
-  x: number;
-  y: number;
-  birth: number;
-  duration: number;
-  maxRadius: number;
-  active: boolean;
-}
 
 export default function CursorTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -132,9 +93,48 @@ export default function CursorTrail() {
     document.documentElement.classList.add("has-trail");
 
     // Read colors from CSS variables (--signal, --ink)
-    const computed = getComputedStyle(document.documentElement);
-    const saffronRgb = parseRgb(computed.getPropertyValue("--signal"), { r: 242, g: 169, b: 59 });
-    const boneRgb = parseRgb(computed.getPropertyValue("--ink"), { r: 236, g: 230, b: 216 });
+    let saffronRgb = { r: 242, g: 169, b: 59 };
+    let boneRgb = { r: 236, g: 230, b: 216 };
+    let isLightMode = false;
+
+    const readThemeColors = () => {
+      const computed = getComputedStyle(document.documentElement);
+      const signalRgbStr = computed.getPropertyValue("--signal-rgb").trim();
+      const inkRgbStr = computed.getPropertyValue("--ink-rgb").trim();
+
+      if (signalRgbStr) {
+        const parts = signalRgbStr.split(/\s+/).map((n) => parseInt(n, 10));
+        if (parts.length >= 3 && !isNaN(parts[0])) {
+          saffronRgb = { r: parts[0], g: parts[1], b: parts[2] };
+        }
+      } else {
+        saffronRgb = parseRgb(computed.getPropertyValue("--signal"), { r: 242, g: 169, b: 59 });
+      }
+
+      if (inkRgbStr) {
+        const parts = inkRgbStr.split(/\s+/).map((n) => parseInt(n, 10));
+        if (parts.length >= 3 && !isNaN(parts[0])) {
+          boneRgb = { r: parts[0], g: parts[1], b: parts[2] };
+        }
+      } else {
+        boneRgb = parseRgb(computed.getPropertyValue("--ink"), { r: 236, g: 230, b: 216 });
+      }
+
+      isLightMode = computed.getPropertyValue("color-scheme").trim() === "light";
+    };
+
+    readThemeColors();
+
+    const themeObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === "attributes" && m.attributeName === "data-theme") {
+          readThemeColors();
+          startLoop();
+          break;
+        }
+      }
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     const saffron = (a: number) => `rgba(${saffronRgb.r}, ${saffronRgb.g}, ${saffronRgb.b}, ${Math.max(0, Math.min(1, a))})`;
     const bone = (a: number) => `rgba(${boneRgb.r}, ${boneRgb.g}, ${boneRgb.b}, ${Math.max(0, Math.min(1, a))})`;
@@ -168,30 +168,6 @@ export default function CursorTrail() {
     }));
     let pointHead = 0;
     let totalPointsRecorded = 0;
-
-    // Pre-allocated particle pool
-    const MAX_PARTICLES = 32;
-    const particles: Particle[] = Array.from({ length: MAX_PARTICLES }, () => ({
-      x: 0,
-      y: 0,
-      vx: 0,
-      vy: 0,
-      birth: 0,
-      duration: 0,
-      isSaffron: true,
-      size: 2,
-      active: false,
-    }));
-
-    // Pre-allocated burst ring
-    const burstRing: BurstRing = {
-      x: 0,
-      y: 0,
-      birth: 0,
-      duration: 0,
-      maxRadius: 0,
-      active: false,
-    };
 
     // Pre-allocated spine and ribbon buffers (zero per-frame allocations)
     const spinePoints: TrailPoint[] = Array.from({ length: CONFIG.maxPoints + 2 }, () => ({
@@ -243,40 +219,7 @@ export default function CursorTrail() {
       }
     }
 
-    function emitBurst(x: number, y: number) {
-      if (prefersReducedMotion) return;
-      const now = performance.now();
-      const count = CONFIG.burstCountMin + Math.floor(Math.random() * (CONFIG.burstCountMax - CONFIG.burstCountMin + 1));
-      let emitted = 0;
 
-      for (let i = 0; i < MAX_PARTICLES && emitted < count; i++) {
-        const p = particles[i];
-        if (!p.active) {
-          const angle = Math.random() * Math.PI * 2;
-          const dist = CONFIG.burstSpeedMin + Math.random() * (CONFIG.burstSpeedMax - CONFIG.burstSpeedMin);
-          const duration = CONFIG.burstDurationMs * (0.8 + Math.random() * 0.4);
-          p.x = x;
-          p.y = y;
-          p.vx = (Math.cos(angle) * dist) / (duration / 1000);
-          p.vy = (Math.sin(angle) * dist) / (duration / 1000);
-          p.birth = now;
-          p.duration = duration;
-          p.isSaffron = emitted % 2 === 0;
-          p.size = 1.5 + Math.random() * 1.8;
-          p.active = true;
-          emitted++;
-        }
-      }
-
-      burstRing.x = x;
-      burstRing.y = y;
-      burstRing.birth = now;
-      burstRing.duration = 450;
-      burstRing.maxRadius = 38;
-      burstRing.active = true;
-
-      startLoop();
-    }
 
     const onPointerMove = (e: PointerEvent) => {
       const now = performance.now();
@@ -336,10 +279,9 @@ export default function CursorTrail() {
       startLoop();
     };
 
-    const onPointerUp = (e: PointerEvent) => {
+    const onPointerUp = () => {
       if (isPointerDown) {
         isPointerDown = false;
-        emitBurst(e.clientX, e.clientY);
       }
     };
 
@@ -441,17 +383,7 @@ export default function CursorTrail() {
         }
       }
 
-      // Check if particles or burst ring are active
-      let hasActiveParticles = false;
-      for (let i = 0; i < MAX_PARTICLES; i++) {
-        if (particles[i].active) {
-          hasActiveParticles = true;
-          break;
-        }
-      }
-      const hasActiveBurst = hasActiveParticles || burstRing.active;
-
-      // 1. DRAW MOTION RIBBON
+      // 1. DRAW LINE IN THE MIDDLE
       if (spineCount >= 2 && currentOpacity > 0.01) {
         const trailThicknessMultiplier = isInteractive ? 1.45 : 1.0;
 
@@ -474,150 +406,57 @@ export default function CursorTrail() {
           ribbonNormals[i].ny = dx / len;
         }
 
-        // Draw Motion Ribbon Layer (Glow or Satin Body)
-        const drawRibbonLayer = (baseHalfWidth: number, isGlow: boolean) => {
-          ctx.save();
-          ctx.globalCompositeOperation = isGlow ? "lighter" : "source-over";
+        // Draw clean light line in the middle (single smooth path, no orange ribbon, no dots/circles)
+        const baseHalfWidth = 1.6; // ~3.2px total width near head, tapering to needle tip
+        for (let i = 0; i < spineCount; i++) {
+          const pt = spinePoints[i];
+          const ageRatio = Math.min(1, Math.max(0, (timestamp - pt.t) / CONFIG.trailLifetimeMs));
+          const decay = Math.pow(1 - ageRatio, 1.2);
+          const hw = Math.max(0.2, baseHalfWidth * decay * (isInteractive ? 1.3 : 1.0));
+          const norm = ribbonNormals[i];
+          ribbonLeft[i].x = pt.x + norm.nx * hw;
+          ribbonLeft[i].y = pt.y + norm.ny * hw;
+          ribbonRight[i].x = pt.x - norm.nx * hw;
+          ribbonRight[i].y = pt.y - norm.ny * hw;
+        }
 
-          // Calculate Left and Right vertices with power decay curve
-          for (let i = 0; i < spineCount; i++) {
-            const pt = spinePoints[i];
-            const ageRatio = Math.min(1, Math.max(0, (timestamp - pt.t) / CONFIG.trailLifetimeMs));
-            const decay = Math.pow(1 - ageRatio, 1.25);
-            const hw = baseHalfWidth * decay * pt.speedFactor * trailThicknessMultiplier;
-            const norm = ribbonNormals[i];
-            ribbonLeft[i].x = pt.x + norm.nx * hw;
-            ribbonLeft[i].y = pt.y + norm.ny * hw;
-            ribbonRight[i].x = pt.x - norm.nx * hw;
-            ribbonRight[i].y = pt.y - norm.ny * hw;
-          }
+        const headPt = spinePoints[0];
+        const tailPt = spinePoints[spineCount - 1];
+        const grad = ctx.createLinearGradient(headPt.x, headPt.y, tailPt.x, tailPt.y);
+        grad.addColorStop(0, bone(0.95 * currentOpacity));
+        grad.addColorStop(0.35, bone(0.80 * currentOpacity));
+        grad.addColorStop(0.7, bone(0.35 * currentOpacity));
+        grad.addColorStop(1, bone(0));
 
-          // Linear gradient along ribbon length from head to tail
-          const headPt = spinePoints[0];
-          const tailPt = spinePoints[spineCount - 1];
-          const grad = ctx.createLinearGradient(headPt.x, headPt.y, tailPt.x, tailPt.y);
-
-          if (isGlow) {
-            grad.addColorStop(0, saffron(0.42 * currentOpacity));
-            grad.addColorStop(0.35, saffron(0.22 * currentOpacity));
-            grad.addColorStop(0.7, saffron(0.08 * currentOpacity));
-            grad.addColorStop(1, saffron(0));
-          } else {
-            grad.addColorStop(0, saffron(0.95 * currentOpacity));
-            grad.addColorStop(0.35, saffron(0.80 * currentOpacity));
-            grad.addColorStop(0.7, saffron(0.40 * currentOpacity));
-            grad.addColorStop(1, saffron(0));
-          }
-
-          ctx.beginPath();
-          ctx.moveTo(ribbonLeft[0].x, ribbonLeft[0].y);
-
-          // Left edge forward with quadratic smoothing
-          for (let i = 0; i < spineCount - 1; i++) {
-            const mx = (ribbonLeft[i].x + ribbonLeft[i + 1].x) * 0.5;
-            const my = (ribbonLeft[i].y + ribbonLeft[i + 1].y) * 0.5;
-            ctx.quadraticCurveTo(ribbonLeft[i].x, ribbonLeft[i].y, mx, my);
-          }
-
-          // Taper into needle tail point
-          ctx.lineTo(tailPt.x, tailPt.y);
-
-          // Right edge backward with quadratic smoothing
-          for (let i = spineCount - 1; i > 0; i--) {
-            const mx = (ribbonRight[i].x + ribbonRight[i - 1].x) * 0.5;
-            const my = (ribbonRight[i].y + ribbonRight[i - 1].y) * 0.5;
-            ctx.quadraticCurveTo(ribbonRight[i].x, ribbonRight[i].y, mx, my);
-          }
-
-          ctx.closePath();
-          ctx.fillStyle = grad;
-          ctx.fill();
-
-          ctx.restore();
-        };
-
-        // Layer 1: Ambient Luminous Glow Ribbon (2.2x wider, lighter)
-        drawRibbonLayer(CONFIG.ribbonHalfWidth * CONFIG.ribbonGlowMultiplier, true);
-
-        // Layer 2: Main Satin Motion Ribbon Body
-        drawRibbonLayer(CONFIG.ribbonHalfWidth, false);
-
-        // Layer 3: Hot Bone Core Spine Filament
         ctx.save();
         ctx.globalCompositeOperation = "source-over";
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(ribbonLeft[0].x, ribbonLeft[0].y);
+
+        // Left edge forward with quadratic smoothing
         for (let i = 0; i < spineCount - 1; i++) {
-          const pt = spinePoints[i];
-          const nextPt = spinePoints[i + 1];
-          const mx = (pt.x + nextPt.x) * 0.5;
-          const my = (pt.y + nextPt.y) * 0.5;
-          const ageRatio = Math.min(1, Math.max(0, (timestamp - pt.t) / CONFIG.trailLifetimeMs));
-          const decay = Math.max(0, 1 - ageRatio);
-          const alpha = 0.95 * decay * currentOpacity;
-          const w = Math.max(0.5, CONFIG.spineWidth * decay * trailThicknessMultiplier);
-
-          const prevPt = i > 0 ? spinePoints[i - 1] : pt;
-          const startX = i === 0 ? pt.x : (prevPt.x + pt.x) * 0.5;
-          const startY = i === 0 ? pt.y : (prevPt.y + pt.y) * 0.5;
-
-          ctx.beginPath();
-          ctx.moveTo(startX, startY);
-          ctx.quadraticCurveTo(pt.x, pt.y, mx, my);
-          ctx.strokeStyle = bone(alpha);
-          ctx.lineWidth = w;
-          ctx.stroke();
+          const mx = (ribbonLeft[i].x + ribbonLeft[i + 1].x) * 0.5;
+          const my = (ribbonLeft[i].y + ribbonLeft[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(ribbonLeft[i].x, ribbonLeft[i].y, mx, my);
         }
+
+        // Taper into needle tail point
+        ctx.lineTo(tailPt.x, tailPt.y);
+
+        // Right edge backward with quadratic smoothing
+        for (let i = spineCount - 1; i > 0; i--) {
+          const mx = (ribbonRight[i].x + ribbonRight[i - 1].x) * 0.5;
+          const my = (ribbonRight[i].y + ribbonRight[i - 1].y) * 0.5;
+          ctx.quadraticCurveTo(ribbonRight[i].x, ribbonRight[i].y, mx, my);
+        }
+
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
         ctx.restore();
       }
 
-      // 2. DRAW BURST PARTICLES AND RING
-      if (hasActiveBurst) {
-        ctx.save();
-        // Burst ring
-        if (burstRing.active) {
-          const elapsed = timestamp - burstRing.birth;
-          if (elapsed < burstRing.duration) {
-            const progress = elapsed / burstRing.duration;
-            const radius = burstRing.maxRadius * Math.sin((progress * Math.PI) / 2);
-            const ringAlpha = (1 - progress) * 0.85;
-            ctx.beginPath();
-            ctx.arc(burstRing.x, burstRing.y, radius, 0, Math.PI * 2);
-            ctx.strokeStyle = saffron(ringAlpha);
-            ctx.lineWidth = 1.5 * (1 - progress);
-            ctx.stroke();
-          } else {
-            burstRing.active = false;
-          }
-        }
-
-        // Particles
-        for (let i = 0; i < MAX_PARTICLES; i++) {
-          const p = particles[i];
-          if (p.active) {
-            const elapsed = timestamp - p.birth;
-            if (elapsed < p.duration) {
-              const progress = elapsed / p.duration;
-              const easeOut = 1 - Math.pow(1 - progress, 2);
-              const px = p.x + (p.vx * elapsed * (1 - progress * 0.5)) / 1000;
-              const py = p.y + (p.vy * elapsed * (1 - progress * 0.5)) / 1000;
-              const alpha = (1 - progress) * 0.9;
-
-              ctx.beginPath();
-              ctx.arc(px, py, p.size * (1 - progress * 0.4), 0, Math.PI * 2);
-              ctx.fillStyle = p.isSaffron ? saffron(alpha) : bone(alpha);
-              ctx.shadowColor = p.isSaffron ? saffron(alpha * 0.8) : bone(alpha * 0.8);
-              ctx.shadowBlur = 6;
-              ctx.fill();
-            } else {
-              p.active = false;
-            }
-          }
-        }
-        ctx.restore();
-      }
-
-      // 3. DRAW SPARK HEAD (Raw position for zero lag)
+      // 2. DRAW SPARK HEAD (Raw position for zero lag)
       if (currentOpacity > 0.005) {
         // Breathing pulse when idle (scale 1.0 to 1.15 over 1.6s)
         const isStationary = spineCount <= 1;
@@ -653,25 +492,14 @@ export default function CursorTrail() {
         ctx.shadowBlur = 8;
         ctx.fill();
 
-        // Interactive saffron ring
-        if (currentHoverRing > 0.01) {
-          const ringR = currentHaloR * 1.15;
-          ctx.beginPath();
-          ctx.arc(rawX, rawY, ringR, 0, Math.PI * 2);
-          ctx.strokeStyle = saffron(currentHoverRing * 0.85 * currentOpacity);
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        }
-
         ctx.restore();
       }
 
       // Idle stop condition:
-      // Stop the loop when there is nothing to draw (no trail, no particles, ball hidden)
+      // Stop the loop when there is nothing to draw (no trail, ball hidden)
       const isCompletelyIdle =
         currentOpacity < 0.005 &&
         spineCount === 0 &&
-        !hasActiveBurst &&
         timestamp - lastActiveTime > 1000;
 
       if (isCompletelyIdle) {
@@ -685,6 +513,7 @@ export default function CursorTrail() {
     startLoop();
 
     return () => {
+      themeObserver.disconnect();
       document.documentElement.classList.remove("has-trail");
       window.removeEventListener("resize", resize);
       window.removeEventListener("orientationchange", resize);

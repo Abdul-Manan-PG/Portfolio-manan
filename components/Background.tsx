@@ -13,10 +13,15 @@ export default function Background() {
   }, []);
 
   return (
-    <div className="bg" aria-hidden>
+    <div className="bg" aria-hidden="true">
       <div className="grid" />
       <div className="blob a" />
+      <div className="blob b" />
       <div className="spot" />
+      <div className="dial" />
+      <div className="dots" />
+      <div className="grain" />
+      <div className="frame" />
       <i className="meteor" style={{ left: "70%", animationDelay: "1s" }} />
       <i className="meteor" style={{ left: "90%", animationDelay: "3.5s" }} />
       <i className="meteor" style={{ left: "40%", animationDelay: "5s" }} />
