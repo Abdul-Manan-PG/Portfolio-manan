@@ -301,3 +301,4 @@ function computeBandsLayout(vw: number, vh: number, skills: Skill[]): LayoutResu
     rows: 4,
   };
 }
+

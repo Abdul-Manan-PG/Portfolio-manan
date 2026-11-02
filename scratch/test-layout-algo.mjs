@@ -53,3 +53,4 @@ export function rectOverlap(
 ): boolean {
   return !(box.right <= rect.left || box.left >= rect.right || box.bottom <= rect.top || box.top >= rect.bottom);
 }
+

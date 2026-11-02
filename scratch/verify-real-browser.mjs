@@ -195,3 +195,4 @@ main().catch((err) => {
   console.error("Error in browser verification:", err);
   process.exit(1);
 });
+

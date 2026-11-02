@@ -25,3 +25,4 @@ for (const [vw, vh] of VIEWPORTS) {
     `${vw}x${vh}: mode=${res.mode}, iconSize=${res.iconSize}, labels=${res.labels}, count=${res.pos.length}`
   );
 }
+
