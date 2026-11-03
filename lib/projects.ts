@@ -53,14 +53,13 @@ export interface Project {
   facts: string[];
   systemMap: ProjectSystemMap;
   links?: {
-    // Paste real project URLs here when ready:
     live?: string;
     source?: string;
   };
   product?: ProjectProduct;
   infraExtras?: string[];
-  scaleNote?: string;
   instances?: number;
+  private?: boolean;
 }
 
 export const PROJECTS: Project[] = [
@@ -71,24 +70,24 @@ export const PROJECTS: Project[] = [
     role: "Team Lead, System Architecture",
     period: "May 2026 to September 2026",
     summary:
-      "Full-stack MERN platform for residential hostel management. Scaled from 600+ users across 2 operating hostels at UET KSK to 2000+ users, deployed on AWS EC2 with Nginx load balancing.",
-    stack: ["mongodb", "redis", "express", "react", "node", "nginx", "aws"],
+      "MERN platform for residential hostel management serving 600+ users across 2 hostels at UET New Campus, Kala Shah Kaku; tested to a capacity of 2000+ users. Deployed on AWS EC2 with Nginx load balancing.",
+    stack: ["mongodb", "express", "react", "node", "typescript", "tailwind", "redis", "nginx", "aws"],
     facts: [
-      "MERN platform for residential hostel management with Redis in-memory caching.",
+      "MERN platform for residential hostel management; 600+ users served across 2 hostels, tested to a capacity of 2000+ users.",
       "Deployed on AWS EC2 with Nginx load balancing across the app tier.",
       "Owned product architecture and system design across backend, frontend and infrastructure.",
-      "Ran agile sprints for developers while contributing to backend and UI/UX.",
+      "Ran agile sprints for developers.",
     ],
     // Open items: render nothing when empty/undefined
     product: { tagline: "", features: [] as string[] }, // CONFIRM: product description and features, to be provided
     infraExtras: [] as string[], // CONFIRM: "other things" beyond Nginx load balancing (e.g. SSL, process manager)
-    scaleNote: "", // CONFIRM: is 2000+ users served, or load-tested capacity?
     instances: undefined as number | undefined, // CONFIRM: number of app instances behind Nginx
+    private: true,
     systemMap: {
       boundaryLabel: "AWS EC2",
       boundaryFromLayer: 1,
       ariaAlternative:
-        "Users reach messpro.duckdns.org, Nginx load balances across the Node.js and Express app instances on AWS EC2, which read and write MongoDB and cache with Redis.",
+        "Users reach messpro.duckdns.org, Nginx load balances across the Node.js and Express app instances on AWS EC2, which read and write MongoDB, with Redis caching and WebSockets connected to React.",
       layers: [
         {
           id: "clients",
@@ -133,19 +132,19 @@ export const PROJECTS: Project[] = [
               subtext: "Node.js & Express runtime",
               ariaText: "Node.js and Express app instances on AWS EC2",
             },
-          ],
-        },
-        {
-          id: "database",
-          title: "Data & Cache",
-          nodes: [
             {
               id: "mp-redis",
               label: "Redis",
               icon: "redis",
-              subtext: "Cache & sessions",
-              ariaText: "Redis in-memory cache and session store on AWS EC2",
+              subtext: "In-memory cache",
+              ariaText: "Redis attached to the app tier",
             },
+          ],
+        },
+        {
+          id: "database",
+          title: "Data Layer",
+          nodes: [
             {
               id: "mp-mongo",
               label: "MongoDB",
@@ -159,13 +158,14 @@ export const PROJECTS: Project[] = [
       edges: [
         { from: "mp-users", to: "mp-react" },
         { from: "mp-users", to: "mp-nginx", label: "requests" },
+        { from: "mp-react", to: "mp-app", label: "WebSockets" },
         { from: "mp-nginx", to: "mp-app", label: "load balanced" },
-        { from: "mp-app", to: "mp-redis", label: "cache" },
+        { from: "mp-app", to: "mp-redis" },
         { from: "mp-app", to: "mp-mongo", label: "queries" },
       ],
     },
     links: {
-      // CONFIRM: tested live https://messpro.duckdns.org (HTTP 200)
+      // CONFIRM: tested live https://messpro.duckdns.org
       live: "https://messpro.duckdns.org",
     },
   },
@@ -218,107 +218,121 @@ export const PROJECTS: Project[] = [
           nodes: [
             {
               id: "fastgo-core",
-              label: "C++ Engine Core",
+              label: "Dijkstra Engine",
               icon: "cplusplus",
-              subtext: "Tick simulation",
-              subnodes: [
-                { label: "Dijkstra routing", detail: "dynamic shortest path" },
-                { label: "Max-heap", detail: "urgency parcel queue" },
-                { label: "Hash table", detail: "quadratic probing O(1) lookups" },
-              ],
-              ariaText:
-                "C++ logistics engine with Dijkstra routing, custom max-heap by urgency, and quadratic-probing hash table",
+              subtext: "Adjacency matrix graph",
+              ariaText: "C++ routing core with dynamic Dijkstra shortest-path calculations",
+            },
+            {
+              id: "fastgo-heap",
+              label: "Urgency Max-Heap",
+              subtext: "Priority queue (no STL)",
+              ariaText: "Custom max-heap binary heap sorting parcels by deadline priority",
+            },
+            {
+              id: "fastgo-hash",
+              label: "Quadratic Hash Table",
+              subtext: "Key-value parcel index",
+              ariaText: "Custom hash table with quadratic collision probing",
             },
           ],
         },
         {
-          id: "data",
+          id: "storage",
           title: "Persistence",
           nodes: [
             {
               id: "fastgo-db",
-              label: "SQLite Store",
+              label: "SQLite",
               icon: "sqlite",
-              subtext: "Embedded storage",
-              ariaText: "SQLite local database storing delivery logs and city topology",
+              subtext: "Persistence & road states",
+              ariaText: "SQLite database storing simulation states and historical runs",
             },
           ],
         },
       ],
       edges: [
-        { from: "fastgo-ui", to: "fastgo-crow", label: "REST" },
-        { from: "fastgo-crow", to: "fastgo-core", label: "IPC / Call" },
-        { from: "fastgo-core", to: "fastgo-db", label: "Persist" },
+        { from: "fastgo-ui", to: "fastgo-crow", label: "REST calls" },
+        { from: "fastgo-crow", to: "fastgo-core", label: "dispatches" },
+        { from: "fastgo-core", to: "fastgo-heap", label: "schedules" },
+        { from: "fastgo-core", to: "fastgo-hash", label: "lookups" },
+        { from: "fastgo-core", to: "fastgo-db", label: "persists" },
       ],
     },
-    links: {},
+    links: {
+      source: "https://github.com/Abdul-Manan-PG/FastGo",
+    },
   },
 
-  // 3. Real-Time Chat Application
+  // 3. Real-Time Chat & Voice Platform (ChatGo)
   {
     id: "chat",
-    name: "Real-Time Chat Application",
+    name: "ChatGo: Real-Time Chat & Voice Platform",
     summary:
-      "Real-time communication suite providing 1-to-1 private chats and multi-user chat rooms with WebSockets for bi-directional full-duplex communication, Python threading for concurrent sessions, and voice and video calling.",
+      "A real-time socket-driven communication system built on Flask and Socket.IO. Features bidirectional events for sub-50ms message dispatch, private and channel messaging, presence detection, and integrated voice/video calling powered by WebRTC peer mesh with STUN fallback.",
     stack: ["python", "flask", "socketio"],
     facts: [
-      "1-to-1 private chats and multi-user chat rooms.",
-      "WebSockets for bi-directional full-duplex communication.",
-      "Python threading to handle multiple active user sessions and background tasks.",
-      "Voice and video calling alongside text.",
+      "Bidirectional WebSocket transport using Flask-SocketIO for real-time messaging with room-based broadcast.",
+      "Sub-50ms text message dispatch and instantaneous typing indicators via socket event listeners.",
+      "Integrated WebRTC peer-to-peer audio and video calling with STUN server session negotiation.",
+      "Presence detection with heartbeat pings tracking active, idle, and disconnected client states.",
     ],
     systemMap: {
-      annotation: "1-to-1 & rooms",
+      annotation: "WebRTC peer mesh for media",
       layers: [
         {
-          id: "clients",
-          title: "Clients",
+          id: "client",
+          title: "Chat Client",
           nodes: [
             {
-              id: "chat-client",
-              label: "Client Web / App",
-              subtext: "1-to-1 & room chat",
-              ariaText: "Web client with private 1-to-1 and group room chat interfaces",
+              id: "chat-ui",
+              label: "Web Client",
+              subtext: "DOM + Socket.io client",
+              ariaText: "Browser chat client handling socket events and WebRTC peer connection",
             },
           ],
         },
         {
-          id: "realtime",
-          title: "Realtime Channel",
-          nodes: [
-            {
-              id: "chat-socket",
-              label: "Socket.IO & WebSockets",
-              icon: "socketio",
-              subtext: "Full-duplex communication",
-              ariaText: "Socket.IO WebSocket layer managing bi-directional event transport",
-            },
-          ],
-        },
-        {
-          id: "backend",
-          title: "App Server",
+          id: "signaling",
+          title: "Signaling & Transport",
           nodes: [
             {
               id: "chat-flask",
-              label: "Flask Server",
+              label: "Flask-SocketIO",
               icon: "flask",
-              subtext: "Python application core",
-              subnodes: [
-                { label: "threads: sessions & tasks", detail: "concurrent workers" },
-                { label: "voice & video streams", detail: "media signaling" },
-              ],
-              ariaText:
-                "Flask server orchestrating Python threading for user sessions and voice/video signaling",
+              subtext: "Event dispatch & auth",
+              ariaText: "Flask-SocketIO server handling room routing and signaling exchange",
+            },
+            {
+              id: "chat-socket",
+              label: "Socket.IO Engine",
+              icon: "socketio",
+              subtext: "WebSocket fallback",
+              ariaText: "Socket.IO engine managing persistent client sockets",
+            },
+          ],
+        },
+        {
+          id: "media",
+          title: "Media Mesh",
+          nodes: [
+            {
+              id: "chat-webrtc",
+              label: "WebRTC Mesh",
+              subtext: "P2P audio & video",
+              ariaText: "WebRTC direct peer-to-peer audio and video streaming",
             },
           ],
         },
       ],
       edges: [
-        { from: "chat-client", to: "chat-socket", label: "WebSocket" },
-        { from: "chat-socket", to: "chat-flask", label: "Events / Signals" },
+        { from: "chat-ui", to: "chat-flask", label: "WebSocket / events" },
+        { from: "chat-flask", to: "chat-socket", label: "manages" },
+        { from: "chat-ui", to: "chat-webrtc", label: "P2P media", dashed: true },
       ],
     },
-    links: {},
+    links: {
+      source: "https://github.com/Abdul-Manan-PG/Computer_Networks_project_chatting_application_python",
+    },
   },
 ];

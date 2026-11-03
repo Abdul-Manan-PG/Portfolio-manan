@@ -27,7 +27,12 @@ export default function MessProCard({ project }: MessProCardProps) {
       <div className="messpro-flagship-grid">
         {/* Left Column: Role, Numbers, Facts, Product, Stack Rail */}
         <div className="messpro-info-col">
-          <div className="project-category-tag">Flagship Production Platform</div>
+          <div className="project-category-tag-row">
+            <span className="project-category-tag">Flagship Production Platform</span>
+            {project.private && (
+              <span className="private-repo-chip font-mono">Private repository</span>
+            )}
+          </div>
 
           <h3 className="project-title flagship-title">{project.name}</h3>
 
@@ -43,7 +48,7 @@ export default function MessProCard({ project }: MessProCardProps) {
             <div className="messpro-proof-numbers">
               <div className="proof-stat-item">
                 <div className="proof-number">600+</div>
-                <div className="proof-label">users</div>
+                <div className="proof-label">users served</div>
               </div>
               <div className="proof-stat-item">
                 <div className="proof-number">2</div>
@@ -51,7 +56,7 @@ export default function MessProCard({ project }: MessProCardProps) {
               </div>
               <div className="proof-stat-item">
                 <div className="proof-number">2000+</div>
-                <div className="proof-label">scaled</div>
+                <div className="proof-label">tested capacity</div>
               </div>
             </div>
 
@@ -60,13 +65,10 @@ export default function MessProCard({ project }: MessProCardProps) {
             </div>
 
             <div className="messpro-scale-row">
-              <span className="scale-pill">600+ users</span>
+              <span className="scale-pill">600+ users served</span>
               <span className="scale-arrow" aria-hidden="true">→</span>
-              <span className="scale-pill highlight">Scaled to 2000+</span>
+              <span className="scale-pill highlight">Tested to a capacity of 2000+</span>
             </div>
-            {project.scaleNote && (
-              <div className="scale-note-mono font-mono">{project.scaleNote}</div>
-            )}
           </div>
 
           <p className="project-summary">{project.summary}</p>
@@ -99,15 +101,15 @@ export default function MessProCard({ project }: MessProCardProps) {
             </div>
           )}
 
-          {/* Stack rail with six icons (40px) */}
+          {/* Stack rail with nine icons (40px) */}
           <div className="messpro-rail-row">
             <StackRail stack={project.stack} projectId={project.id} />
           </div>
         </div>
 
-        {/* Right Column: Status Card at top, Architecture Blueprint in yellow box below */}
+        {/* Right Column: Status Card at top, Architecture Blueprint below */}
         <div className="messpro-right-col">
-          {/* Status strip moved in place of previous top architecture slot */}
+          {/* Status strip */}
           <div className="messpro-status-card">
             <div className="status-live-group">
               <span className="live-dot-pulse" aria-hidden="true" />
@@ -132,7 +134,7 @@ export default function MessProCard({ project }: MessProCardProps) {
             </a>
           </div>
 
-          {/* Architecture Blueprint placed in the main right area with spacious view */}
+          {/* Architecture Blueprint placed in the main right area */}
           <div className="messpro-architecture-box">
             <SystemMap map={project.systemMap} title={project.name} />
           </div>

@@ -22,11 +22,14 @@ export default function Navbar() {
       setShow(window.scrollY > 24);
 
       // Determine active section based on scroll position on home page
+      const storyEl = document.getElementById("story");
       const skillsEl = document.getElementById("skills");
-      const scrollPos = window.scrollY + 160;
+      const scrollPos = window.scrollY + 200;
 
       if (skillsEl && scrollPos >= skillsEl.offsetTop) {
         setActiveSection("skills");
+      } else if (storyEl && scrollPos >= storyEl.offsetTop) {
+        setActiveSection("story");
       } else {
         setActiveSection("");
       }
@@ -38,9 +41,15 @@ export default function Navbar() {
   }, [isProjectsPage]);
 
   return (
-    <nav className={`nav${show ? " show" : ""}`} aria-label="Main">
+    <nav className={`nav${show ? " show" : ""}`} aria-label="Main navigation">
       <Link href="/" className="logo">
         abdul<i>.</i>manan
+      </Link>
+      <Link
+        href="/#story"
+        className={!isProjectsPage && activeSection === "story" ? "active" : ""}
+      >
+        Story
       </Link>
       <Link
         href="/#skills"
@@ -53,12 +62,6 @@ export default function Navbar() {
         className={isProjectsPage ? "active" : ""}
       >
         Projects
-      </Link>
-      <Link
-        href="/#skills"
-        className={!isProjectsPage && activeSection === "about" ? "active" : ""}
-      >
-        About
       </Link>
       <a className="cta" href="mailto:manan12345ch@gmail.com">
         Hire me

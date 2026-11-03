@@ -3,7 +3,17 @@
 import React, { createContext, useContext, useState, useMemo, useCallback } from "react";
 import { SKILLS, Skill } from "@/lib/skills";
 import { PROJECTS, Project } from "@/lib/projects";
+import { getSkillUnlockInfo, getSkillBuiltProjects } from "@/lib/story";
 import type { IconKey } from "@/lib/skill-icons";
+
+export interface SkillReadoutInfo {
+  skillName: string;
+  dateStr: string;
+  evidence?: string;
+  builtProjects: string[];
+  chapterId: string;
+  chapterTitle: string;
+}
 
 interface SkillsContextValue {
   hoveredSkill: string | null;
@@ -19,6 +29,7 @@ interface SkillsContextValue {
   isSkillActiveInProjects: (skillIcon: IconKey) => boolean;
   isProjectMatchedByActiveSkill: (project: Project) => boolean;
   isSkillHighlightedByHoveredProject: (skillIcon: IconKey) => boolean;
+  readoutInfo: SkillReadoutInfo | null;
   readoutText: string;
 }
 
@@ -90,27 +101,44 @@ export function SkillsProvider({ children }: { children: React.ReactNode }) {
     [hoveredProject, projectStacks]
   );
 
+  // Readout information computed from lib/story.ts
+  const readoutInfo = useMemo<SkillReadoutInfo | null>(() => {
+    if (!activeSkill) return null;
+    const target = skillMap.get(activeSkill);
+    if (!target) return null;
+
+    const unlock = getSkillUnlockInfo(target.name);
+    const built = getSkillBuiltProjects(target.icon);
+
+    return {
+      skillName: target.name,
+      dateStr: unlock.dateStr === "Throughout" ? "Throughout" : `Since ${unlock.dateStr}`,
+      evidence: target.evidence,
+      builtProjects: built,
+      chapterId: unlock.chapterId,
+      chapterTitle: unlock.chapterTitle,
+    };
+  }, [activeSkill, skillMap]);
+
   // Readout text below the index
   const readoutText = useMemo(() => {
-    if (!activeSkill) {
-      return "Select or hover a technology to view project integrations.";
+    if (!readoutInfo) {
+      return "Select or hover a technology to view timeline, evidence, and project integration.";
     }
 
-    const target = skillMap.get(activeSkill);
-    if (!target) return "";
+    const parts: string[] = [];
+    parts.push(readoutInfo.dateStr);
 
-    const matchedProjects = PROJECTS.filter((p) => p.stack.includes(target.icon));
-    if (matchedProjects.length === 0) {
-      return `Not part of these three projects yet.`;
+    if (readoutInfo.evidence) {
+      parts.push(readoutInfo.evidence);
     }
 
-    const names = matchedProjects.map((p) => p.name).join(", ");
-    const countStr = `Used in ${matchedProjects.length} of 3 projects: ${names}`;
-    if (target.evidence) {
-      return `${countStr} — ${target.evidence}.`;
+    if (readoutInfo.builtProjects.length > 0) {
+      parts.push(`Used in: ${readoutInfo.builtProjects.join(", ")}`);
     }
-    return `${countStr}.`;
-  }, [activeSkill, skillMap]);
+
+    return parts.join(" — ");
+  }, [readoutInfo]);
 
   const value = useMemo<SkillsContextValue>(
     () => ({
@@ -126,6 +154,7 @@ export function SkillsProvider({ children }: { children: React.ReactNode }) {
       isSkillActiveInProjects,
       isProjectMatchedByActiveSkill,
       isSkillHighlightedByHoveredProject,
+      readoutInfo,
       readoutText,
     }),
     [
@@ -138,6 +167,7 @@ export function SkillsProvider({ children }: { children: React.ReactNode }) {
       isSkillActiveInProjects,
       isProjectMatchedByActiveSkill,
       isSkillHighlightedByHoveredProject,
+      readoutInfo,
       readoutText,
     ]
   );
@@ -152,4 +182,3 @@ export function useSkills(): SkillsContextValue {
   }
   return ctx;
 }
-
