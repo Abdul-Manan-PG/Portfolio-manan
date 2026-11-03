@@ -43,9 +43,12 @@ export default function ProjectsSection() {
         <div className="section-container">
           {/* Header */}
           <div className="section-header">
-            <div className="projects-back-bar" style={{ marginBottom: "20px" }}>
-              <Link href="/#journey" className="projects-back-btn font-mono">
-                <span aria-hidden="true">←</span> Back to Journey
+            <div className="projects-back-bar" style={{ marginBottom: "20px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
+              <span className="font-mono text-xs" style={{ color: "var(--signal)", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                Production Systems &amp; Low-Level Engines
+              </span>
+              <Link href="/journey" className="projects-back-btn font-mono">
+                <span>View Full 30-Month Journey</span> <span aria-hidden="true">→</span>
               </Link>
             </div>
             <h1 id="projects-heading" className="section-title">

@@ -153,6 +153,12 @@ export default function StorySection() {
       <div className="section-container">
         {/* Section Header */}
         <div className="story-tree-header">
+          <div className="projects-back-bar" style={{ marginBottom: "20px" }}>
+            <Link href="/#projects" className="projects-back-btn font-mono">
+              <span aria-hidden="true">←</span> Back to Projects
+            </Link>
+          </div>
+
           <div className="story-eyebrow-row font-mono">
             <span className="story-pulse-dot" aria-hidden="true" />
             <span>MY JOURNEY • MAY 2024 → PRESENT</span>
