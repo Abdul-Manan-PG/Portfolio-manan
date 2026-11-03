@@ -107,11 +107,18 @@ export const SKILLS: Skill[] = [
     evidence: "AI puzzle solver, AI parking system, PERN security projects",
   },
   {
+    name: "SQL Server",
+    icon: "database",
+    color: "#e65245",
+    group: "data",
+    evidence: "E-voting system, Game store web platform, Enterprise database design",
+  },
+  {
     name: "SQLite",
     icon: "sqlite",
     color: "#44a3db",
     group: "data",
-    evidence: "E-voting system",
+    evidence: "FastGo logistics simulation engine",
   },
   {
     name: "MongoDB",

@@ -5,6 +5,7 @@ import { SKILLS, Skill, Group } from "@/lib/skills";
 import { CHAPTERS, THREADS, formatMonthYear } from "@/lib/story";
 import SkillIcon from "@/components/SkillIcon";
 import { useSkills } from "./SkillsContext";
+import SkillProjectPreview from "./SkillProjectPreview";
 
 interface GroupMeta {
   key: Group;
@@ -142,103 +143,110 @@ export default function SkillIndex() {
         </div>
       </div>
 
-      {/* Main Skills Matrix Container */}
-      <div className="skills-matrix-area">
-        {viewMode === "group" ? (
-          /* GROUP VIEW: 5 Categories in a clean, balanced layout */
-          <div className="groups-vertical-stack">
-            {GROUPS.map((group) => {
-              const groupSkills = SKILLS.filter((s) => s.group === group.key);
+      {/* Main Skills Matrix & Project Implementation Preview */}
+      <div className="skills-split-layout">
+        <div className="skills-matrix-area">
+          {viewMode === "group" ? (
+            /* GROUP VIEW: 5 Categories in a clean, balanced layout */
+            <div className="groups-vertical-stack">
+              {GROUPS.map((group) => {
+                const groupSkills = SKILLS.filter((s) => s.group === group.key);
 
-              return (
-                <div key={group.key} className="skill-group-block" aria-label={group.label}>
-                  <h3 className="group-caption">{group.label}</h3>
-                  <div className="group-skills-grid">
-                    {groupSkills.map((s) => {
-                      const isSelected = selectedSkill === s.name;
-                      const isTargetSkill = activeSkill === s.name;
-                      const isProjectHighlighted = isSkillHighlightedByHoveredProject(s.icon);
-                      const isDimmed =
-                        (hoveredProject !== null && !isProjectHighlighted) ||
-                        (activeSkill !== null && !isTargetSkill && hoveredProject === null);
+                return (
+                  <div key={group.key} className="skill-group-block" aria-label={group.label}>
+                    <h3 className="group-caption">{group.label}</h3>
+                    <div className="group-skills-grid">
+                      {groupSkills.map((s) => {
+                        const isSelected = selectedSkill === s.name;
+                        const isTargetSkill = activeSkill === s.name;
+                        const isProjectHighlighted = isSkillHighlightedByHoveredProject(s.icon);
+                        const isDimmed =
+                          (hoveredProject !== null && !isProjectHighlighted) ||
+                          (activeSkill !== null && !isTargetSkill && hoveredProject === null);
 
-                      return (
-                        <button
-                          key={s.name}
-                          type="button"
-                          data-skill-btn
-                          className={`skill-btn${isSelected ? " selected" : ""}${
-                            isProjectHighlighted ? " project-highlighted" : ""
-                          }${isDimmed ? " dimmed" : ""}`}
-                          aria-pressed={isSelected}
-                          aria-label={`${s.name} (${group.label})`}
-                          onMouseEnter={() => setHoveredSkill(s.name)}
-                          onMouseLeave={() => setHoveredSkill(null)}
-                          onFocus={() => setHoveredSkill(s.name)}
-                          onBlur={() => setHoveredSkill(null)}
-                          onClick={() => toggleSelectedSkill(s.name)}
-                          onKeyDown={(e) => handleSkillKeyDown(e, s.name)}
-                          data-cursor="hover"
-                        >
-                          <div className="skill-btn-icon" style={{ ["--c" as string]: s.color }}>
-                            <SkillIcon name={s.icon} />
-                          </div>
-                          <span className="skill-btn-name">{s.name}</span>
-                        </button>
-                      );
-                    })}
+                        return (
+                          <button
+                            key={s.name}
+                            type="button"
+                            data-skill-btn
+                            className={`skill-btn${isSelected ? " selected" : ""}${
+                              isProjectHighlighted ? " project-highlighted" : ""
+                            }${isDimmed ? " dimmed" : ""}`}
+                            aria-pressed={isSelected}
+                            aria-label={`${s.name} (${group.label})`}
+                            onMouseEnter={() => setHoveredSkill(s.name)}
+                            onMouseLeave={() => setHoveredSkill(null)}
+                            onFocus={() => setHoveredSkill(s.name)}
+                            onBlur={() => setHoveredSkill(null)}
+                            onClick={() => toggleSelectedSkill(s.name)}
+                            onKeyDown={(e) => handleSkillKeyDown(e, s.name)}
+                            data-cursor="hover"
+                          >
+                            <div className="skill-btn-icon" style={{ ["--c" as string]: s.color }}>
+                              <SkillIcon name={s.icon} />
+                            </div>
+                            <span className="skill-btn-name">{s.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          /* TIMELINE VIEW: Columns by unlock chapter + Throughout */
-          <div className="timeline-horizontal-scroll">
-            <div className="timeline-columns-wrapper">
-              {timelineColumns.map((col) => (
-                <div key={col.id} className="timeline-col-block">
-                  <div className="timeline-col-header font-mono">
-                    <span className="timeline-col-date">{col.title}</span>
-                    <span className="timeline-col-sub">{col.sub}</span>
-                  </div>
-                  <div className="timeline-col-skills">
-                    {col.skills.map((s) => {
-                      const isSelected = selectedSkill === s.name;
-                      const isTargetSkill = activeSkill === s.name;
-                      const isDimmed = activeSkill !== null && !isTargetSkill;
-
-                      return (
-                        <button
-                          key={s.name}
-                          type="button"
-                          data-skill-btn
-                          className={`skill-btn timeline-btn${isSelected ? " selected" : ""}${
-                            isDimmed ? " dimmed" : ""
-                          }`}
-                          aria-pressed={isSelected}
-                          aria-label={`${s.name} (${col.title})`}
-                          onMouseEnter={() => setHoveredSkill(s.name)}
-                          onMouseLeave={() => setHoveredSkill(null)}
-                          onFocus={() => setHoveredSkill(s.name)}
-                          onBlur={() => setHoveredSkill(null)}
-                          onClick={() => toggleSelectedSkill(s.name)}
-                          onKeyDown={(e) => handleSkillKeyDown(e, s.name)}
-                          data-cursor="hover"
-                        >
-                          <div className="skill-btn-icon" style={{ ["--c" as string]: s.color }}>
-                            <SkillIcon name={s.icon} />
-                          </div>
-                          <span className="skill-btn-name">{s.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
-          </div>
-        )}
+          ) : (
+            /* TIMELINE VIEW: Columns by unlock chapter + Throughout */
+            <div className="timeline-horizontal-scroll">
+              <div className="timeline-columns-wrapper">
+                {timelineColumns.map((col) => (
+                  <div key={col.id} className="timeline-col-block">
+                    <div className="timeline-col-header font-mono">
+                      <span className="timeline-col-date">{col.title}</span>
+                      <span className="timeline-col-sub">{col.sub}</span>
+                    </div>
+                    <div className="timeline-col-skills">
+                      {col.skills.map((s) => {
+                        const isSelected = selectedSkill === s.name;
+                        const isTargetSkill = activeSkill === s.name;
+                        const isDimmed = activeSkill !== null && !isTargetSkill;
+
+                        return (
+                          <button
+                            key={s.name}
+                            type="button"
+                            data-skill-btn
+                            className={`skill-btn timeline-btn${isSelected ? " selected" : ""}${
+                              isDimmed ? " dimmed" : ""
+                            }`}
+                            aria-pressed={isSelected}
+                            aria-label={`${s.name} (${col.title})`}
+                            onMouseEnter={() => setHoveredSkill(s.name)}
+                            onMouseLeave={() => setHoveredSkill(null)}
+                            onFocus={() => setHoveredSkill(s.name)}
+                            onBlur={() => setHoveredSkill(null)}
+                            onClick={() => toggleSelectedSkill(s.name)}
+                            onKeyDown={(e) => handleSkillKeyDown(e, s.name)}
+                            data-cursor="hover"
+                          >
+                            <div className="skill-btn-icon" style={{ ["--c" as string]: s.color }}>
+                              <SkillIcon name={s.icon} />
+                            </div>
+                            <span className="skill-btn-name">{s.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Column: Project Implementation Preview Card */}
+        <div className="skills-preview-column">
+          <SkillProjectPreview />
+        </div>
       </div>
 
       {/* Readout bar under the index */}

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { SKILLS, Skill } from "@/lib/skills";
-import { PROJECTS, Project } from "@/lib/projects";
+import { ALL_JOURNEY_PROJECTS, JourneyProject } from "@/lib/projects";
 import SkillIcon from "@/components/SkillIcon";
 import { useSkills } from "./SkillsContext";
 
@@ -13,7 +13,7 @@ export default function SkillProjectPreview() {
   const [projectIndex, setProjectIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
-  // When selected (clicked) skill changes, reset projectIndex to 0
+  // When clicked/selected skill changes, reset pagination to 0
   useEffect(() => {
     setProjectIndex(0);
   }, [selectedSkill]);
@@ -22,17 +22,19 @@ export default function SkillProjectPreview() {
     ? SKILLS.find((s) => s.name === selectedSkill)
     : undefined;
 
-  const matchingProjects: Project[] = currentSkill
-    ? PROJECTS.filter((p) => p.stack.includes(currentSkill.icon))
+  // Match against all 16 journey projects
+  const matchingProjects: JourneyProject[] = currentSkill
+    ? ALL_JOURNEY_PROJECTS.filter((p) => p.stack.includes(currentSkill.icon))
     : [];
 
   const hasMatches = matchingProjects.length > 0;
-  const currentProject: Project = hasMatches
+  const currentProject: JourneyProject = hasMatches
     ? matchingProjects[projectIndex % matchingProjects.length]
-    : PROJECTS[0]; // Default to flagship MessPro
+    : ALL_JOURNEY_PROJECTS[0]; // Default to MessPro flagship
 
   const handleNextProject = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (matchingProjects.length <= 1) return;
     const nextIdx = (projectIndex + 1) % matchingProjects.length;
     setProjectIndex(nextIdx);
     const nextProj = matchingProjects[nextIdx];
@@ -43,6 +45,7 @@ export default function SkillProjectPreview() {
 
   const handlePrevProject = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (matchingProjects.length <= 1) return;
     const prevIdx = (projectIndex - 1 + matchingProjects.length) % matchingProjects.length;
     setProjectIndex(prevIdx);
     const prevProj = matchingProjects[prevIdx];
@@ -57,7 +60,7 @@ export default function SkillProjectPreview() {
   };
 
   return (
-    <div
+    <aside
       className={`skill-preview-card${isHovered ? " is-hovered" : ""}`}
       onClick={handleProjectClick}
       onMouseEnter={() => {
@@ -76,29 +79,22 @@ export default function SkillProjectPreview() {
           handleProjectClick();
         }
       }}
-      aria-label={`View details for ${currentProject.name}`}
+      aria-label={`View full details for ${currentProject.name}`}
     >
-      {/* Floating hover badge when mouse is over project div */}
-      {isHovered && (
-        <div className="preview-hover-badge font-mono" aria-hidden="true">
-          Click to view all details →
-        </div>
-      )}
-
-      {/* Top Header Row of Preview Card */}
+      {/* Top Header Row */}
       <div className="preview-card-header">
         <div className="preview-indicator">
           <span className="preview-dot-pulse" aria-hidden="true" />
-          <span className="preview-tag">
+          <span className="preview-tag font-mono">
             {selectedSkill
               ? hasMatches
-                ? `Implementation in Project`
+                ? `Implementation: ${currentSkill?.name}`
                 : `Skill Overview`
-              : `Featured Production System`}
+              : `Flagship Production System`}
           </span>
         </div>
 
-        {/* Next project toggle button if more than 1 project matches */}
+        {/* Prev / Next Pagination controls when multiple projects use this skill */}
         {hasMatches && matchingProjects.length > 1 && (
           <div className="preview-pagination" onClick={(e) => e.stopPropagation()}>
             <span className="pagination-count font-mono">
@@ -128,7 +124,6 @@ export default function SkillProjectPreview() {
 
       {/* Main Content Body */}
       {selectedSkill && !hasMatches ? (
-        // Honest state for skills not in the 3 featured production projects
         <div className="preview-content-empty">
           <div className="empty-skill-head">
             {currentSkill && (
@@ -140,25 +135,22 @@ export default function SkillProjectPreview() {
           </div>
           <p className="empty-skill-desc">
             {currentSkill?.evidence ||
-              `${selectedSkill} is part of my technical toolkit, implemented in standalone tools, CLI services, and lab architectures rather than these three featured projects.`}
+              `${selectedSkill} was learned and practiced in algorithmic challenges and lab environments.`}
           </p>
           <div className="empty-skill-hint font-mono">
-            Click skills like C++, Python, Express, React, Node.js, MongoDB, Redis, or AWS to preview featured systems.
+            Click another skill to preview its real-world implementation.
           </div>
         </div>
       ) : (
-        // Matched or Default project details
         <div className="preview-content-matched">
-          {/* Selected Skill Context Chip */}
+          {/* Active Skill Pill Context */}
           {currentSkill && (
             <div className="preview-skill-context">
               <span className="context-icon">
                 <SkillIcon name={currentSkill.icon} />
               </span>
               <span className="context-name font-mono">{currentSkill.name}</span>
-              {currentSkill.evidence && (
-                <span className="context-evidence">• {currentSkill.evidence}</span>
-              )}
+              <span className="context-period font-mono">{currentProject.period}</span>
             </div>
           )}
 
@@ -192,11 +184,11 @@ export default function SkillProjectPreview() {
         </div>
       )}
 
-      {/* Hover prompt footer */}
+      {/* Hover action banner at bottom of card */}
       <div className="preview-hover-footer">
-        <span className="hover-action-text">Click to view all details →</span>
+        <span className="hover-action-text font-mono">Click to view all details in Projects</span>
         <span className="hover-action-arrow" aria-hidden="true">→</span>
       </div>
-    </div>
+    </aside>
   );
 }

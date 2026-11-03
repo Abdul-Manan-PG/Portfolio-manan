@@ -44,7 +44,7 @@ export default function Hero() {
     let ticking = false;
     let vw = innerWidth;
     let vh = innerHeight;
-    let pos: [number, number][] = [];
+    let pos: [number, number][] = SKILLS.map(() => [0, 0]);
     const timers: (ReturnType<typeof setTimeout>)[] = [];
 
     const setTimer = (fn: () => void, ms: number) => {
@@ -57,10 +57,7 @@ export default function Hero() {
       return id;
     };
 
-    // Every refresh starts at the top, with scrolling locked until the intro finishes.
-    history.scrollRestoration = "manual";
-    scrollTo(0, 0);
-    document.documentElement.style.overflow = "hidden";
+
 
     const wait = async (ms: number) => {
       await sleep(ms);
@@ -75,7 +72,7 @@ export default function Hero() {
       stage.style.setProperty("--ph", `${res.photoH}px`);
       stage.style.setProperty("--cs", `${res.iconSize}px`);
       stage.dataset.labels = res.labels;
-      pos = res.pos;
+      pos = (res.pos && res.pos.length > 0) ? res.pos : SKILLS.map(() => [0, 0] as [number, number]);
       if (live) update();
     };
 
@@ -89,6 +86,7 @@ export default function Hero() {
       intro.classList.toggle("show-intro", y > vh * 0.12);
       cue.classList.toggle("on", y < 24);
       chips().forEach((c, i) => {
+        if (!pos || !pos[i]) return;
         const q = clamp(p * 1.25 - (i % 6) * 0.03);
         const dy = q * q * vh * (1.1 + (i % 5) * 0.15);
         place(c, pos[i][0] * (1 + q * 0.25), pos[i][1] + dy, 1 - q * 0.3, (i % 2 ? 1 : -1) * q * 50);
@@ -191,6 +189,7 @@ export default function Hero() {
       });
       void stage.offsetWidth; // force reflow so the next transition animates
       list.forEach((c, i) => {
+        if (!pos || !pos[i]) return;
         c.style.transition = `transform 1.3s cubic-bezier(.16,1.35,.3,1) ${i * 20}ms, opacity .3s ${i * 20}ms`;
         c.style.opacity = "1";
         place(c, pos[i][0], pos[i][1], 1, 0);
@@ -208,15 +207,49 @@ export default function Hero() {
       live = true;
       document.documentElement.style.overflow = "";
       cue.classList.add("on");
+      try { sessionStorage.setItem("hero_intro_done", "true"); } catch {}
       update();
     };
 
     layout();
     addEventListener("resize", layout);
     addEventListener("scroll", onScroll, { passive: true });
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
-      if (alive) run().catch(() => {});
-    });
+
+    const hasHash = typeof window !== "undefined" && Boolean(window.location.hash);
+    const alreadySeen = typeof window !== "undefined" && Boolean(sessionStorage.getItem("hero_intro_done"));
+
+    if (hasHash || alreadySeen) {
+      document.documentElement.style.overflow = "";
+      setLoaded(true);
+      live = true;
+      cue.classList.add("on");
+      photo.style.opacity = "1";
+      photo.classList.add("on");
+      chips().forEach((c, i) => {
+        if (!pos[i]) return;
+        place(c, pos[i][0], pos[i][1], 1, 0);
+        c.style.opacity = "1";
+        c.classList.add("float");
+      });
+      update();
+
+      if (hasHash) {
+        const hash = window.location.hash;
+        setTimeout(() => {
+          const target = document.querySelector(hash) || (hash === "#story" ? document.getElementById("journey") : null);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth" });
+          }
+        }, 120);
+      }
+    } else {
+      history.scrollRestoration = "manual";
+      scrollTo(0, 0);
+      document.documentElement.style.overflow = "hidden";
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+        if (alive) run().catch(() => {});
+      });
+    }
 
     return () => {
       alive = false;

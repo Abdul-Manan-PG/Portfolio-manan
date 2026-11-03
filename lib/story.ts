@@ -30,6 +30,7 @@ export type Chapter = {
 const GH = "https://github.com/Abdul-Manan-PG/";
 
 export const CHAPTERS: Chapter[] = [
+  // 1. Zero
   {
     id: "zero",
     start: "2024-05",
@@ -40,103 +41,238 @@ export const CHAPTERS: Chapter[] = [
     built: [],
     unlocks: [],
   },
+
+  // 2. The web trio
   {
     id: "web",
     start: "2024-06",
-    commit: "feat: html, css, javascript",
+    commit: "feat: html, css, javascript, website and internet basics",
     title: "The web trio",
-    line: "Started with HTML, then CSS, then JavaScript.",
+    line: "Started with website and internet fundamentals, then HTML, CSS, and JavaScript. Practiced by creating frontend clones (Netflix, Spotify, etc.) in a private web_development repository and built interactive applications.",
     learned: [
-      { label: "HTML", icon: "html5" },
-      { label: "CSS", icon: "css3" },
-      { label: "JavaScript", icon: "javascript" },
-    ],
-    built: [],
-    unlocks: ["HTML5", "CSS3", "JavaScript"],
-  },
-  {
-    id: "two-languages",
-    start: "2024-09",
-    end: "2025-01",
-    commit: "feat: c++ and python, pointers",
-    title: "Two languages at once",
-    line: "Started C++ and Python side by side, got the concepts of pointers and basic coding, and built small programs.",
-    learned: [
-      { label: "C++", icon: "cplusplus" },
-      { label: "Python", icon: "python" },
-      { label: "Pointers", icon: "terminal" },
+      { label: "Website and internet basics", icon: "network" },
+      { label: "HTML5 semantic structure", icon: "html5" },
+      { label: "CSS3 styling & layouts", icon: "css3" },
+      { label: "JavaScript DOM manipulation", icon: "javascript" },
     ],
     built: [
-      { name: "Calculator", stack: ["html5", "css3", "javascript"], private: true },
-      { name: "Pharmacy management system", stack: ["cplusplus"], private: true },
-      { name: "Number guessing game", note: "Runs in the terminal", stack: ["python"], private: true },
+      {
+        name: "Calculator",
+        note: "Interactive calculation engine",
+        stack: ["html5", "css3", "javascript"],
+        slug: "web-calculator",
+        private: true,
+      },
+      {
+        name: "Netflix & Spotify Clones",
+        note: "UI clones & web practice in private web_development repo",
+        stack: ["html5", "css3", "javascript"],
+        slug: "web-dev-clones",
+        private: true,
+      },
     ],
-    unlocks: ["C++", "Python"],
+    unlocks: ["HTML5", "CSS3", "JavaScript"],
   },
+
+  // 3. Decision making & loops
   {
-    id: "objects-data",
-    start: "2025-02",
-    end: "2025-05",
-    commit: "feat: oop, react, sql",
-    title: "Objects, data and React",
-    line: "Learned object-oriented programming, React, and database systems with SQL, plus statistics and communication skills.",
+    id: "decision-loops",
+    start: "2024-09",
+    end: "2024-11",
+    commit: "feat: decision making, conditional logic, loops",
+    title: "Decision making & loops",
+    line: "Learned core programmatic decision making, boolean logic, while/for loops, and algorithmic control flow through practical scripts in Python.",
     learned: [
-      { label: "Object-oriented programming" },
-      { label: "React", icon: "react" },
-      { label: "Database systems and SQL", icon: "database" },
-      { label: "Statistics" },
-      { label: "Communication skills", icon: "languages" },
+      { label: "Decision making & conditional branching", icon: "gitbranch" },
+      { label: "Loops & iteration control", icon: "terminal" },
+      { label: "Boolean algebra & control flow", icon: "binary" },
+      { label: "Python scripting & terminal I/O", icon: "python" },
+    ],
+    built: [
+      {
+        name: "Number guessing game",
+        note: "Runs in the terminal, loops & conditional decision making in Python",
+        stack: ["python"],
+        slug: "guessing-game",
+        private: true,
+      },
+    ],
+    unlocks: ["Python"],
+  },
+
+  // 4. Functions, pointers & memory
+  {
+    id: "functions-pointers",
+    start: "2024-11",
+    end: "2025-01",
+    commit: "feat: functions, pointers, references, memory",
+    title: "Functions, pointers & memory",
+    line: "Dove deep into modular functions, pointer arithmetic, memory references, and procedural program structure in C++.",
+    learned: [
+      { label: "Functions & modular code design", icon: "terminal" },
+      { label: "Pointers & memory addresses", icon: "cplusplus" },
+      { label: "Call stack, scope & references", icon: "binary" },
+      { label: "Dynamic memory allocation", icon: "terminal" },
+    ],
+    built: [
+      {
+        name: "Pharmacy management system",
+        note: "Procedural C++ engine using pointers and file storage",
+        stack: ["cplusplus"],
+        slug: "pharmacy-management",
+        private: true,
+      },
+    ],
+    unlocks: ["C++"],
+  },
+
+  // 5. Object-Oriented Programming
+  {
+    id: "oop",
+    start: "2025-02",
+    end: "2025-03",
+    commit: "feat: oop in c++, python, and javascript",
+    title: "Object-Oriented Programming",
+    line: "Mastered OOP fundamentals across C++, Python, and JavaScript: classes, encapsulation, inheritance, polymorphism, abstraction, and object-oriented design patterns.",
+    learned: [
+      { label: "OOP in C++, Python, & JavaScript", icon: "cplusplus" },
+      { label: "Classes, objects & encapsulation", icon: "binary" },
+      { label: "Inheritance & polymorphism", icon: "gitbranch" },
+      { label: "Abstraction & interface design", icon: "filetext" },
     ],
     built: [
       {
         name: "E-voting system",
-        note: "OOP in C++ with a SQLite database",
-        stack: ["react", "cplusplus", "sqlite"],
+        note: "OOP architecture in C++ with class hierarchies and audit security",
+        stack: ["cplusplus"],
+        slug: "e-voting-system",
         github: GH + "E-voting-System-Project-OOP",
       },
+    ],
+    unlocks: [],
+  },
+
+  // 6. Database Systems & SQL Server
+  {
+    id: "database-systems",
+    start: "2025-03",
+    end: "2025-04",
+    commit: "feat: database systems, sql server, relational schemas",
+    title: "Database systems & SQL Server",
+    line: "Studied relational database systems, schema normalization (1NF–3NF), complex SQL joins, indexing, and ACID transactions in Microsoft SQL Server.",
+    learned: [
+      { label: "Relational database management systems", icon: "database" },
+      { label: "Microsoft SQL Server & T-SQL", icon: "database" },
+      { label: "Schema normalization (1NF–3NF)", icon: "filetext" },
+      { label: "ACID transactions, joins & indexing", icon: "database" },
+    ],
+    built: [
       {
-        name: "Game store",
-        note: "Python server with an SQL Server database",
-        stack: ["react", "tailwind", "python", "database"],
+        name: "Game store backend & database",
+        note: "Python server with Microsoft SQL Server relational database",
+        stack: ["python", "database"],
+        slug: "game-store",
         github: GH + "Game-Store-website",
       },
     ],
-    unlocks: ["React", "SQLite", "Tailwind CSS"],
+    unlocks: ["SQL Server"],
   },
+
+  // 7. Component Architecture with React
+  {
+    id: "react-frontend",
+    start: "2025-04",
+    end: "2025-05",
+    commit: "feat: react, component architecture, hooks",
+    title: "Component architecture with React",
+    line: "Mastered modern frontend engineering with React: component composition, hooks, state management, props drilling elimination, virtual DOM, and Tailwind CSS.",
+    learned: [
+      { label: "React component architecture", icon: "react" },
+      { label: "Hooks: useState, useEffect, custom hooks", icon: "react" },
+      { label: "State management & Virtual DOM", icon: "binary" },
+      { label: "Tailwind CSS utility styling", icon: "tailwind" },
+    ],
+    built: [
+      {
+        name: "Game store website frontend",
+        note: "Interactive web platform built with React and Tailwind CSS",
+        stack: ["react", "tailwind", "javascript"],
+        slug: "game-store",
+        github: GH + "Game-Store-website",
+      },
+    ],
+    unlocks: ["React", "Tailwind CSS"],
+  },
+
+  // 8. Data structures and algorithms
   {
     id: "dsa",
     start: "2025-06",
     end: "2025-08",
-    commit: "feat: data structures and algorithms",
+    commit: "feat: dsa, linked lists, stacks, vectors, trees, graphs",
     title: "Data structures and algorithms",
-    line: "Started DSA and solved many LeetCode problems, with every solution in a GitHub repository, while practicing core React concepts.",
+    line: "Studied core DSA concepts without building end-user applications: linked lists, stacks, vectors/dynamic arrays, hash tables, trees, and graphs. Solved numerous algorithmic LeetCode problems gathered in a dedicated GitHub repository.",
     learned: [
-      { label: "Data structures and algorithms", icon: "binary" },
-      { label: "LeetCode", icon: "leetcode" },
-      { label: "React core concepts", icon: "react" },
+      { label: "Linked lists (singly & doubly)", icon: "binary" },
+      { label: "Stacks & queues", icon: "binary" },
+      { label: "Vectors & dynamic arrays", icon: "cplusplus" },
+      { label: "Hash tables & collision resolution", icon: "database" },
+      { label: "Trees & binary search trees", icon: "gitbranch" },
+      { label: "Graphs & traversals (BFS / DFS)", icon: "network" },
+      { label: "LeetCode algorithmic problem solving", icon: "leetcode" },
     ],
     built: [
       {
         name: "LeetCode solutions",
-        note: "Every solved problem is in the repository",
+        note: "Every solved problem gathered in repository (focused purely on DSA mastery, no end-user apps)",
         stack: ["leetcode", "github"],
+        slug: "leetcode-solutions",
         github: GH + "Leet_Code_Problems",
       },
     ],
     unlocks: [],
   },
+
+  // 9. ChatGo & Computer Networks
   {
-    id: "connected",
+    id: "chatgo-networks",
     start: "2025-09",
     end: "2026-01",
-    commit: "feat: fastgo, chatgo, networks",
-    title: "Systems start to connect",
-    line: "Built FastGo with DSA and C++, studied computer networks, worked on the ChatGo group project, and practiced Express service APIs and the documents behind software.",
+    commit: "feat: chatgo, computer networks, socket programming",
+    title: "ChatGo & Computer Networks",
+    line: "Explored computer networking fundamentals from first principles: TCP/UDP protocols, socket programming, client-server models, and built ChatGo as a multi-device networked communication platform.",
     learned: [
-      { label: "Computer networks: TCP, UDP, layered architecture", icon: "network" },
-      { label: "Software engineering: documentation, wireframes, PRDs, testing, unit testing", icon: "filetext" },
-      { label: "Functional English", icon: "languages" },
-      { label: "Express service APIs", icon: "express" },
+      { label: "Computer networks: TCP/IP & UDP", icon: "network" },
+      { label: "Socket programming & real-time events", icon: "socketio" },
+      { label: "Client-server network architecture", icon: "network" },
+      { label: "Flask & Socket.IO communication", icon: "flask" },
+    ],
+    built: [
+      {
+        name: "ChatGo",
+        note: "Group project built on networking concepts, tested across different physical computers",
+        stack: ["python", "flask", "database", "socketio"],
+        slug: "chatgo",
+        github: GH + "Computer_Networks_project_chatting_application_python",
+      },
+    ],
+    unlocks: ["Flask", "Socket.IO"],
+  },
+
+  // 10. FastGo & Algorithmic Systems
+  {
+    id: "fastgo-dsa",
+    start: "2025-09",
+    end: "2026-01",
+    commit: "feat: fastgo, custom dsa, routing, crow c++",
+    title: "FastGo & Algorithmic Systems",
+    line: "Applied advanced DSA to real-time systems: stacks, queues, priority max-heaps, and hash tables written from scratch with zero STL, powering FastGo's dynamic shortest-path delivery engine.",
+    learned: [
+      { label: "Advanced stacks & priority max-heaps", icon: "binary" },
+      { label: "Custom non-STL hash tables", icon: "binary" },
+      { label: "Dijkstra graph shortest-path routing", icon: "network" },
+      { label: "Crow C++ REST API microservices", icon: "crow" },
+      { label: "Express service APIs & documentation", icon: "express" },
     ],
     built: [
       {
@@ -146,75 +282,136 @@ export const CHAPTERS: Chapter[] = [
         slug: "fastgo",
         github: GH + "FastGo",
       },
+    ],
+    unlocks: ["Crow", "Express", "Node.js", "SQLite"],
+  },
+
+  // 11. Assembly & Computer Organization (Snake Game)
+  {
+    id: "assembly-snake",
+    start: "2026-02",
+    end: "2026-03",
+    commit: "feat: assembly, cpu registers, snake game",
+    title: "Assembly & Computer Organization",
+    line: "Studied computer organization, x86 assembly language, CPU registers, interrupts, and memory addresses. Built a classic Snake game written entirely in raw assembly.",
+    learned: [
+      { label: "x86 Assembly language", icon: "assembly" },
+      { label: "CPU architecture & registers", icon: "terminal" },
+      { label: "BIOS & hardware interrupts", icon: "binary" },
+      { label: "Memory-mapped I/O", icon: "assembly" },
+    ],
+    built: [
       {
-        name: "ChatGo",
-        note: "Group project built on networking concepts, run across different computers",
-        stack: ["python", "flask", "database", "socketio"],
-        slug: "chatgo",
-        github: GH + "Computer_Networks_project_chatting_application_python",
+        name: "Snake game",
+        note: "Written entirely in assembly language",
+        stack: ["assembly"],
+        slug: "assembly-snake",
+        private: true,
       },
     ],
-    unlocks: ["Crow", "Flask", "Express", "Node.js", "Socket.IO"],
+    unlocks: ["Assembly"],
   },
+
+  // 12. Information Security & DDoS Firewall
   {
-    id: "semester",
-    start: "2026-02",
-    end: "2026-05",
-    commit: "feat: mern, ai, security",
-    title: "The heavy semester",
-    line: "Completed the MERN stack with MongoDB and advanced databases, then added AI, assembly, automata, backend engineering and information security. A very full semester.",
+    id: "security-firewall",
+    start: "2026-03",
+    end: "2026-04",
+    commit: "feat: security, dos and ddos firewall, packet inspection",
+    title: "Information Security & DDoS Firewall",
+    line: "Explored network security, cryptography, penetration testing, and packet inspection. Built a custom DoS and DDoS interception firewall in Python protecting web applications against volumetric attacks.",
     learned: [
-      { label: "Advanced database systems", icon: "database" },
-      { label: "MongoDB", icon: "mongodb" },
-      { label: "Artificial intelligence: supervised learning and other approaches", icon: "brain" },
-      { label: "Computer organization and assembly: CPUs and registers", icon: "assembly" },
-      { label: "Backend engineering: hardening concepts", icon: "vps" },
-      { label: "Theory of automata" },
-      { label: "Information security: cybersecurity, cryptography, attack prevention", icon: "shieldcheck" },
+      { label: "Information security & cryptography", icon: "shieldcheck" },
+      { label: "Packet inspection & traffic analysis", icon: "network" },
+      { label: "DoS / DDoS mitigation algorithms", icon: "shieldcheck" },
+      { label: "Rate-limiting & IP quarantine", icon: "terminal" },
+      { label: "Linux security & attack testing", icon: "linux" },
+    ],
+    built: [
+      {
+        name: "DoS and DDoS firewall",
+        note: "A Python firewall inside a PERN project",
+        stack: ["python", "postgresql", "express", "react", "node"],
+        slug: "ddos-firewall",
+        github: GH + "Security_Project",
+      },
+      {
+        name: "Hardened PERN app",
+        note: "Validation, verification, authentication, SQL injection prevention tested with Linux attacks",
+        stack: ["postgresql", "express", "react", "node", "linux"],
+        slug: "hardened-pern",
+        github: GH + "Security_Project",
+      },
+    ],
+    unlocks: ["Linux", "PostgreSQL"],
+  },
+
+  // 13. AI Search & Heuristic Solvers (AI Puzzle Solver)
+  {
+    id: "ai-puzzle-solver",
+    start: "2026-04",
+    end: "2026-05",
+    commit: "feat: ai algorithms, state-space search, heuristics",
+    title: "AI Search & Heuristic Solvers",
+    line: "Explored core artificial intelligence techniques: informed search, A*, Breadth-First Search, Depth-First Search, heuristics, and state-space exploration algorithms.",
+    learned: [
+      { label: "A* search & heuristic functions", icon: "brain" },
+      { label: "Breadth-First & Depth-First Search", icon: "binary" },
+      { label: "State-space tree exploration", icon: "gitbranch" },
+      { label: "Algorithm complexity & pruning", icon: "brain" },
     ],
     built: [
       {
         name: "AI puzzle solver",
         note: "Solves puzzles with several AI algorithms",
         stack: ["nextjs", "python", "postgresql"],
+        slug: "ai-puzzle-solver",
         github: GH + "AI-Mid-Project",
       },
+    ],
+    unlocks: [],
+  },
+
+  // 14. Applied AI & Parking Vision (AI-Powered Parking System)
+  {
+    id: "ai-parking-system",
+    start: "2026-05",
+    end: "2026-05",
+    commit: "feat: ai parking system, computer vision, space detection",
+    title: "Applied AI & Parking Vision",
+    line: "Engineered an intelligent parking management system utilizing computer vision and AI model inference to track space occupancy in real time.",
+    learned: [
+      { label: "Computer vision & frame processing", icon: "brain" },
+      { label: "Object detection & spatial analysis", icon: "brain" },
+      { label: "Real-time video stream inference", icon: "network" },
+      { label: "Full-stack Next.js & Python integration", icon: "nextjs" },
+    ],
+    built: [
       {
         name: "AI-powered parking system",
+        note: "Real-time automated parking slot detection and management engine",
         stack: ["nextjs", "python", "postgresql"],
+        slug: "ai-parking",
         private: true,
-      },
-      {
-        name: "Snake game",
-        note: "Written in assembly language",
-        stack: ["assembly"],
-        private: true,
-      },
-      {
-        name: "DoS and DDoS firewall",
-        note: "A Python firewall inside a PERN project",
-        stack: ["python", "postgresql", "express", "react", "node"],
-        github: GH + "Security_Project", // CONFIRM: same repo as the hardened app?
-      },
-      {
-        name: "Hardened PERN app",
-        note: "Validation, verification, authentication, session management, SQL injection prevention and SSL, all tested with attacks from Linux",
-        stack: ["postgresql", "express", "react", "node", "linux"],
-        github: GH + "Security_Project",
       },
     ],
-    unlocks: ["MongoDB", "PostgreSQL", "Next.js", "Assembly", "Linux"],
+    unlocks: ["Next.js", "MongoDB"],
   },
+
+  // 15. MessPro in Production (Real Users)
   {
-    id: "real-users",
+    id: "messpro-production",
     start: "2026-05",
-    end: "2026-09",
-    commit: "feat: messpro in production, autosms",
-    title: "Real users",
-    line: "Led the team behind MessPro, a hostel-management platform serving 600+ users in 2 hostels, and built AutoSMS, a part-time freelance Flutter app.",
+    end: "2026-08",
+    commit: "feat: messpro in production, 600+ users, aws ec2",
+    title: "MessPro in Production",
+    line: "Served as Team Lead and System Architect for MessPro, a mission-critical hostel management platform deployed on AWS EC2 with Nginx load balancing, serving 600+ real daily users across 2 hostels.",
     learned: [
-      { label: "System architecture on AWS EC2 with Nginx load balancing", icon: "network" },
-      { label: "Team leadership", icon: "users" },
+      { label: "AWS EC2 deployment & infrastructure", icon: "aws" },
+      { label: "Nginx reverse proxy & load balancing", icon: "nginx" },
+      { label: "Redis in-memory caching & session store", icon: "redis" },
+      { label: "WebSocket real-time updates", icon: "socketio" },
+      { label: "Engineering team leadership & SLA", icon: "users" },
     ],
     built: [
       {
@@ -222,24 +419,46 @@ export const CHAPTERS: Chapter[] = [
         note: "Team Lead and system architecture. 600+ users served in 2 hostels at UET New Campus, Kala Shah Kaku. Tested to a capacity of 2000+ users. WebSockets in use",
         stack: ["react", "typescript", "tailwind", "express", "node", "mongodb", "redis", "nginx", "aws"],
         slug: "messpro",
-        live: "https://messpro.duckdns.org", // CONFIRM: URL scheme
+        live: "https://messpro.duckdns.org",
         private: true,
       },
+    ],
+    unlocks: ["TypeScript", "Redis", "Nginx", "AWS"],
+  },
+
+  // 16. Freelance Delivery: Auto SMS (Freelancing)
+  {
+    id: "freelance-autosms",
+    start: "2026-08",
+    end: "2026-09",
+    commit: "feat: freelance client delivery, autosms, flutter",
+    title: "Freelance Delivery: Auto SMS",
+    line: "Delivered commercial client solutions as a freelance software engineer. Architected Auto SMS, a cross-platform mobile utility that automates multi-device SMS dispatching for an agency.",
+    learned: [
+      { label: "Client requirements & freelance delivery", icon: "users" },
+      { label: "Flutter mobile architecture", icon: "flutter" },
+      { label: "Telephony & background automation services", icon: "terminal" },
+      { label: "Commercial production delivery", icon: "filetext" },
+    ],
+    built: [
       {
         name: "AutoSMS",
         note: "Part-time freelance app that automates SMS across different numbers for a client's agency",
         stack: ["flutter"],
+        slug: "autosms",
         private: true,
       },
     ],
-    unlocks: ["TypeScript", "Redis", "Nginx", "AWS", "Flutter"],
+    unlocks: ["Flutter"],
   },
+
+  // 17. Enterprise Systems & UET Attendance
   {
     id: "now",
     start: "2026-09",
     end: "now",
-    commit: "wip: university attendance system",
-    title: "Now",
+    commit: "wip: university attendance system, .net c#",
+    title: "Enterprise Systems & UET Attendance",
     line: "Building the University of Engineering and Technology's attendance and weekly schedule system, while learning operating systems, machine learning and enterprise application development.",
     learned: [
       { label: "Operating systems", icon: "terminal" },
@@ -254,6 +473,7 @@ export const CHAPTERS: Chapter[] = [
         name: "University attendance system",
         note: "QR-code attendance and teacher class sessions, plus a weekly schedule organizer. Flutter app powered by a .NET C# backend",
         stack: ["flutter", "dotnet", "csharp", "qrcode"],
+        slug: "uet-attendance",
         private: true,
       },
     ],
@@ -304,7 +524,7 @@ export function getSkillsUnlockedCount(chapterIndex: number): number {
   for (let i = 0; i <= chapterIndex && i < CHAPTERS.length; i++) {
     count += CHAPTERS[i].unlocks.length;
   }
-  // At the last chapter ("now"), also add THREADS skills to reach total (30)
+  // At the last chapter ("now"), also add THREADS skills to reach total (31)
   if (chapterIndex >= CHAPTERS.length - 1) {
     const threadCount = THREADS.reduce((acc, t) => acc + t.skills.length, 0);
     return count + threadCount;
@@ -374,4 +594,3 @@ export function getSkillBuiltProjects(skillIcon: IconKey): string[] {
   }
   return Array.from(projects);
 }
-

@@ -1,13 +1,24 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { PROJECTS } from "@/lib/projects";
+import { PROJECTS, ALL_JOURNEY_PROJECTS, JourneyProject } from "@/lib/projects";
 import { SkillsProvider } from "@/components/skills/SkillsContext";
 import ProjectPanel from "@/components/skills/ProjectPanel";
+import SkillIcon from "@/components/SkillIcon";
+
+const CATEGORIES = [
+  "All",
+  "Flagship",
+  "Security & Full-Stack",
+  "AI & Systems",
+  "Foundations & DSA",
+] as const;
 
 export default function ProjectsSection() {
-  // If URL has a hash like #project-fastgo, ensure it scrolls into view smoothly after load
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+
+  // Handle URL hash scrolling
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hash) {
       const hash = window.location.hash.replace("#", "");
@@ -21,36 +32,139 @@ export default function ProjectsSection() {
     }
   }, []);
 
+  const filteredProjects = useMemo(() => {
+    if (selectedCategory === "All") return ALL_JOURNEY_PROJECTS;
+    return ALL_JOURNEY_PROJECTS.filter((p) => p.category === selectedCategory);
+  }, [selectedCategory]);
+
   return (
     <SkillsProvider>
       <section className="projects-main-section" id="projects" aria-labelledby="projects-heading">
         <div className="section-container">
+          {/* Header */}
           <div className="section-header">
             <div className="projects-back-bar" style={{ marginBottom: "20px" }}>
-              <Link
-                href="/#skills"
-                className="projects-back-btn font-mono"
-              >
-                <span aria-hidden="true">←</span> Back to Skills
+              <Link href="/#journey" className="projects-back-btn font-mono">
+                <span aria-hidden="true">←</span> Back to Journey
               </Link>
             </div>
             <h1 id="projects-heading" className="section-title">
-              Featured Systems &amp; Projects
+              Complete Engineering Portfolio
             </h1>
             <p className="section-support">
-              Architectures spanning C++ logistics simulation, production hostel SaaS, and WebSocket communication.
+              Every system, production architecture, AI algorithm, security engine, and low-level project engineered from May 2024 to present.
             </p>
           </div>
 
-          {/* Project Panels Container */}
+          {/* Section 1: Flagship Deep Dives */}
+          <div className="flagship-showcase-heading">
+            <span className="eyebrow-tag font-mono">FLAGSHIP ARCHITECTURES</span>
+            <h2 className="flagship-section-subtitle">Deep-Dive Systems &amp; Live Deployments</h2>
+          </div>
+
           <div className="project-panels-list">
             {PROJECTS.map((project) => (
               <ProjectPanel key={project.id} project={project} />
             ))}
+          </div>
+
+          {/* Section 2: Complete Project Catalog (All Projects) */}
+          <div className="all-projects-catalog-section" style={{ marginTop: "100px" }}>
+            <div className="catalog-header-bar">
+              <div>
+                <span className="eyebrow-tag font-mono">ALL SHIPPED WORK</span>
+                <h2 className="catalog-title">{ALL_JOURNEY_PROJECTS.length} Projects Built Across the Journey</h2>
+                <p className="catalog-desc">
+                  Filtering across enterprise tools, security projects, AI solvers, mobile apps, and low-level engines.
+                </p>
+              </div>
+
+              {/* Category Filter Pills */}
+              <div className="catalog-filters-group font-mono">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`catalog-filter-btn${selectedCategory === cat ? " is-active" : ""}`}
+                    onClick={() => setSelectedCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Grid of Projects */}
+            <div className="all-projects-grid">
+              {filteredProjects.map((p) => (
+                <article key={p.id} id={`project-${p.id}`} className="catalog-project-card">
+                  <div className="catalog-card-header">
+                    <div className="card-cat-badge font-mono">{p.category}</div>
+                    <div className="card-period font-mono">{p.period}</div>
+                  </div>
+
+                  <h3 className="catalog-card-title">{p.name}</h3>
+                  {p.role && <div className="catalog-card-role font-mono">{p.role}</div>}
+
+                  <p className="catalog-card-summary">{p.summary}</p>
+
+                  {/* Highlights list */}
+                  {p.highlights.length > 0 && (
+                    <ul className="catalog-card-highlights">
+                      {p.highlights.map((h, i) => (
+                        <li key={i}>{h}</li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {/* Tech stack icons */}
+                  <div className="catalog-card-footer">
+                    <div className="catalog-tech-stack">
+                      {p.stack.map((tech) => (
+                        <span key={tech} className="catalog-stack-icon" title={tech}>
+                          <SkillIcon name={tech} />
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="catalog-actions-row font-mono">
+                      {p.private && (
+                        <span className="catalog-private-chip">Private repo</span>
+                      )}
+                      {p.github && (
+                        <a
+                          href={p.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="catalog-btn github"
+                          title="View repository on GitHub"
+                        >
+                          <span className="btn-icon-wrapper">
+                            <SkillIcon name="github" />
+                          </span>
+                          <span>GitHub ↗</span>
+                        </a>
+                      )}
+                      {p.live && (
+                        <a
+                          href={p.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="catalog-btn live"
+                          title="Visit live deployment"
+                        >
+                          <span>Live Site ↗</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
     </SkillsProvider>
   );
 }
-

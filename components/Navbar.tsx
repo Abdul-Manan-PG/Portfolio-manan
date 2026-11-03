@@ -22,14 +22,14 @@ export default function Navbar() {
       setShow(window.scrollY > 24);
 
       // Determine active section based on scroll position on home page
-      const storyEl = document.getElementById("story");
+      const journeyEl = document.getElementById("journey") || document.getElementById("story");
       const skillsEl = document.getElementById("skills");
       const scrollPos = window.scrollY + 200;
 
       if (skillsEl && scrollPos >= skillsEl.offsetTop) {
         setActiveSection("skills");
-      } else if (storyEl && scrollPos >= storyEl.offsetTop) {
-        setActiveSection("story");
+      } else if (journeyEl && scrollPos >= journeyEl.offsetTop) {
+        setActiveSection("journey");
       } else {
         setActiveSection("");
       }
@@ -46,10 +46,10 @@ export default function Navbar() {
         abdul<i>.</i>manan
       </Link>
       <Link
-        href="/#story"
-        className={!isProjectsPage && activeSection === "story" ? "active" : ""}
+        href="/#journey"
+        className={!isProjectsPage && (activeSection === "journey" || activeSection === "story") ? "active" : ""}
       >
-        Story
+        Journey
       </Link>
       <Link
         href="/#skills"

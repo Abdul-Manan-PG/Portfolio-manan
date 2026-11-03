@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useMemo, useCallback } from "react";
 import { SKILLS, Skill } from "@/lib/skills";
-import { PROJECTS, Project } from "@/lib/projects";
+import { PROJECTS, ALL_JOURNEY_PROJECTS, Project } from "@/lib/projects";
 import { getSkillUnlockInfo, getSkillBuiltProjects } from "@/lib/story";
 import type { IconKey } from "@/lib/skill-icons";
 
@@ -60,10 +60,13 @@ export function SkillsProvider({ children }: { children: React.ReactNode }) {
     return map;
   }, []);
 
-  // Map each project to its stack set
+  // Map each project to its stack set (including all journey projects)
   const projectStacks = useMemo(() => {
     const map = new Map<string, Set<IconKey>>();
     for (const p of PROJECTS) {
+      map.set(p.id, new Set(p.stack));
+    }
+    for (const p of ALL_JOURNEY_PROJECTS) {
       map.set(p.id, new Set(p.stack));
     }
     return map;
