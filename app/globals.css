@@ -470,34 +470,271 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
 
 
 /* --------------------------------------------------------------------------
-   TREE CANVAS & CENTRAL TRUNK
+   CHRONICLE PIPELINE & TIMELINE CANVAS
    -------------------------------------------------------------------------- */
-/* Zero Milestone Origin - Centered cleanly above canvas, flush with trunk line below */
-.zero-origin-wrapper {
+/* Floating Chapter HUD / Mini Navigator */
+.chronicle-hud {
+  position: sticky;
+  top: 76px;
+  z-index: 40;
   display: flex;
   justify-content: center;
-  width: 100%;
-  margin-top: 28px;
-  margin-bottom: 0;
-  padding-bottom: 0;
+  pointer-events: none;
+  margin-bottom: -36px;
+}
+
+.hud-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: rgb(var(--bg-rgb) / .88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgb(0 0 0 / .12);
+  font-size: 11.5px;
+  transition: all 0.3s;
+}
+
+.hud-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 8px var(--signal);
+  animation: pulseDot 2s infinite;
+}
+
+.hud-meta {
+  color: var(--signal);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hud-title {
+  color: var(--ink);
+  font-weight: 600;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-progress-bar {
+  width: 52px;
+  height: 4px;
+  background: rgb(var(--ink-rgb) / .08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  border-radius: 99px;
+  box-shadow: 0 0 6px var(--signal);
+  transition: width 0.25s ease-out;
+}
+
+/* Chronicle Stations & Containers */
+.chronicle-pipeline-canvas {
   position: relative;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 80px;
+}
+
+.chronicle-station {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chronicle-station.station-zero {
+  max-width: 860px;
+  margin-top: 32px;
+  margin-bottom: 0;
   z-index: 5;
 }
 
-.zero-origin-wrapper .card-zero-origin {
-  width: 560px;
-  max-width: 92%;
-  margin: 0 auto;
+.chronicle-station.station-node {
+  max-width: 1060px;
+  z-index: 4;
+}
+
+.chronicle-station.station-roots {
+  max-width: 860px;
+  margin-top: 16px;
+  z-index: 3;
+}
+
+/* Vertical Incoming Conduit */
+.conduit-vertical-in {
+  position: relative;
+  width: 2px;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.conduit-line {
+  position: absolute;
+  inset: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.conduit-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  background: var(--signal);
+  box-shadow: 0 0 10px var(--signal);
+  border-radius: 99px;
+  transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.conduit-junction-node {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+  transition: border-color 0.3s;
+}
+
+.is-active .conduit-junction-node,
+.is-past .conduit-junction-node {
+  border-color: var(--signal);
+}
+
+.junction-core {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background 0.3s;
+}
+
+.is-active .junction-core,
+.is-past .junction-core {
+  background: var(--signal);
+  box-shadow: 0 0 6px var(--signal);
+}
+
+.junction-pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--signal);
+  animation: haloPulse 1.8s infinite;
+}
+
+/* Wide Horizontal Chronicle Card */
+.chronicle-card {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  background: rgb(var(--bg-rgb) / .86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  padding: 30px 32px 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 4px 20px rgb(0 0 0 / .08);
+  transition: border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: visible;
+}
+
+/* Default / Unreached state */
+.chronicle-station:not(.is-active):not(.is-past) .chronicle-card {
+  opacity: 0.38;
+  transform: translateY(6px) scale(0.995);
+}
+
+/* Past Milestone State: Softly dimmed so viewer focus stays on active chapter */
+.chronicle-station.is-past .chronicle-card {
+  opacity: 0.45;
+  transform: scale(0.995);
+  border-color: rgb(var(--ink-rgb) / .12);
+}
+
+.chronicle-station.is-past:hover .chronicle-card {
+  opacity: 0.95;
+  transform: scale(1);
+  border-color: rgb(var(--signal-rgb) / .4);
+}
+
+/* Active Milestone State: Illuminated, commanding focal centerpiece */
+.chronicle-station.is-active .chronicle-card {
+  opacity: 1;
+  transform: scale(1.01);
+  border-color: var(--signal);
+  box-shadow: 0 16px 48px rgb(var(--signal-rgb) / .22), 0 4px 12px rgb(0 0 0 / .08);
+}
+
+/* Horizontal Circuit Rail traversing the card top */
+.card-circuit-rail {
+  position: absolute;
+  top: -1.5px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.rail-track {
+  position: absolute;
+  inset: 0;
+  background: var(--line);
+  opacity: 0.7;
+}
+
+.rail-signal-beam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, var(--signal) 20%, var(--signal) 80%, #fff 100%);
+  box-shadow: 0 0 12px var(--signal), 0 0 20px var(--signal);
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Zero Milestone Genesis Card */
+.card-zero-origin {
   border-width: 1.5px;
   opacity: 1;
-  background: var(--bg);
-  box-shadow: 0 10px 32px rgb(0 0 0 / .18);
-  position: relative;
-  z-index: 5;
   border-color: rgb(var(--signal-rgb) / .45);
+  box-shadow: 0 8px 32px rgb(0 0 0 / .14);
 }
 
-/* Genesis bottom socket port connecting directly to the central spine */
 .zero-bottom-port {
   position: absolute;
   left: 50%;
@@ -523,221 +760,27 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
   box-shadow: 0 0 6px var(--signal);
 }
 
-.story-tree-canvas {
-  position: relative;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 0 80px 0;
-}
-
-/* Central Trunk Spine connects directly to the bottom border socket of Zero milestone */
-.tree-trunk-line {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 80px;
-  width: 2px;
-  transform: translateX(-50%);
-  background: var(--line);
-  z-index: 2;
-}
-
-.tree-trunk-progress {
-  width: 100%;
-  background: var(--signal);
-  box-shadow: 0 0 14px var(--signal);
-  border-radius: 99px;
-}
-
-/* Stations Flow */
-.tree-stations-flow {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  z-index: 3;
-}
-
-/* Scroll Stage for Each Milestone: Pin card in center while border progression completes */
-.milestone-scroll-stage {
-  position: relative;
-  min-height: max(130vh, 1050px);
-  display: flex;
-  flex-direction: column;
-}
-
-/* Row Positioning: Sticks centered in view while progression loops around card */
-.tree-station-row {
-  display: flex;
-  width: 100%;
-  position: sticky;
-  top: max(96px, calc(50vh - 190px));
-  align-items: center;
-  z-index: 4;
-}
-
-@media (max-width: 767px) {
-  .tree-station-row {
-    top: max(84px, calc(50vh - 210px));
-  }
-}
-
-.tree-station-row.branch-left {
-  justify-content: flex-start;
-}
-
-.tree-station-row.branch-right {
-  justify-content: flex-end;
-}
-
-/* Trunk Node & Halo */
-.tree-trunk-node {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 6;
-}
-
-.trunk-outer-ring {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.25s;
-}
-
-.is-active .trunk-outer-ring,
-.is-past .trunk-outer-ring {
-  border-color: var(--signal);
-  background: var(--bg);
-}
-
-.trunk-inner-core {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line);
-  transition: all 0.25s;
-}
-
-.is-active .trunk-inner-core,
-.is-past .trunk-inner-core {
-  background: var(--signal);
-}
-
-.trunk-halo-pulse {
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  border: 1.5px solid var(--signal);
-  animation: haloPulse 1.8s infinite;
-}
-
-/* Branch Arm connecting Card to Trunk */
-.tree-branch-arm {
-  position: absolute;
-  top: 50%;
-  height: 2px;
-  background: var(--line);
-  z-index: 1;
-  transition: background 0.25s;
-}
-
-.branch-left .tree-branch-arm {
-  left: calc(50% - 46px);
-  width: 46px;
-  transform-origin: right center;
-}
-
-.branch-right .tree-branch-arm {
-  left: 50%;
-  width: 46px;
-  transform-origin: left center;
-}
-
-.is-active .tree-branch-arm,
-.is-past .tree-branch-arm {
-  background: var(--signal);
-  box-shadow: 0 0 8px var(--signal);
-}
-
-/* --------------------------------------------------------------------------
-   FLOATING STATION CARD
-   -------------------------------------------------------------------------- */
-.tree-station-card {
-  position: relative;
-  width: calc(50% - 46px);
-  border-radius: 14px;
-  background: rgb(var(--bg-rgb) / .84);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--line);
-  padding: 26px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 6px 24px rgb(0 0 0 / .14);
-  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  opacity: 0.72;
-  overflow: visible;
-}
-
-/* Perimeter Border Trace SVG */
-.card-border-trace-svg {
-  position: absolute;
-  inset: -1.5px;
-  width: calc(100% + 3px);
-  height: calc(100% + 3px);
-  pointer-events: none;
-  overflow: visible;
-  border-radius: 14px;
-  z-index: 10;
-}
-
-.card-border-trace-rect,
-.card-border-trace-path {
-  fill: none;
-  stroke: var(--signal);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 100;
-  filter: drop-shadow(0 0 7px var(--signal));
-}
-
-/* Zero origin card is centered and acts as journey kickoff */
-.tree-station-card.card-zero-origin {
-  width: 560px;
-  max-width: 92%;
-  margin: 0 auto;
-  border-width: 1.5px;
-  opacity: 0.95;
-  box-shadow: 0 10px 32px rgb(0 0 0 / .18);
-}
-
-/* Center-screen focal spotlight animation */
-.tree-station-row.is-active .tree-station-card {
-  opacity: 1;
-  border-color: var(--signal);
-  box-shadow: 0 18px 48px rgb(var(--signal-rgb) / .22);
-  transform: translateY(-4px) scale(1.015);
-}
-
-.tree-station-row.is-past .tree-station-card {
-  opacity: 0.95;
-  border-color: rgb(var(--ink-rgb) / .16);
-}
-
+/* Card Header Elements */
 .station-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.station-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.station-chapter-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mute);
+  letter-spacing: 0.08em;
 }
 
 .station-time-pill {
@@ -753,18 +796,31 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
 .station-commit-tag {
   font-size: 10.5px;
   color: var(--mute);
-  max-width: 250px;
+  max-width: 320px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.card-headline-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .station-title {
-  font-size: 22px;
+  font-size: clamp(22px, 2.3vw, 28px);
   font-weight: 700;
   color: var(--ink);
   letter-spacing: -0.03em;
-  line-height: 1.25;
+  line-height: 1.2;
+}
+
+.station-headline {
+  font-size: clamp(12px, 1.15vw, 13.5px);
+  font-weight: 600;
+  color: var(--signal);
+  letter-spacing: 0.02em;
 }
 
 .terminal-caret {
@@ -774,13 +830,35 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
   margin-left: 4px;
 }
 
-/* Narrative Box */
+/* 2-Column Responsive Story Grid */
+.card-content-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 26px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+@media (max-width: 880px) {
+  .card-content-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* Left Column: Narrative & Breakthrough */
+.story-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .station-narrative-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: 8px;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
   background: rgb(var(--ink-rgb) / .03);
   border: 1px solid var(--line);
 }
@@ -794,13 +872,65 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
 
 .narrative-body {
   font-size: 13.5px;
-  line-height: 1.52;
+  line-height: 1.6;
+  color: var(--ink);
+  opacity: 0.94;
+}
+
+/* Engineering Breakthrough Quote Box */
+.station-breakthrough-box {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: rgb(var(--signal-rgb) / .05);
+  border-left: 3px solid var(--signal);
+  border-top: 1px solid rgb(var(--signal-rgb) / .16);
+  border-right: 1px solid rgb(var(--signal-rgb) / .16);
+  border-bottom: 1px solid rgb(var(--signal-rgb) / .16);
+}
+
+.breakthrough-quote-mark {
+  font-size: 28px;
+  line-height: 1;
+  font-family: serif;
+  color: var(--signal);
+  opacity: 0.85;
+}
+
+.breakthrough-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.breakthrough-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--signal);
+  letter-spacing: 0.1em;
+}
+
+.breakthrough-text {
+  font-size: 12.5px;
+  font-style: italic;
+  line-height: 1.55;
   color: var(--ink);
   opacity: 0.95;
 }
 
-/* Concepts */
-.station-concepts-group {
+/* Right Column: Concepts, Skills, Projects */
+.story-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.station-concepts-group,
+.station-skills-group,
+.station-built-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -843,18 +973,10 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
   height: 13px;
 }
 
-/* Unlocked Skills */
-.station-skills-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
-}
-
 .skills-badge-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .unlocked-tech-badge {
@@ -863,9 +985,9 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
   gap: 6px;
   padding: 4px 10px;
   border-radius: 8px;
-  background: rgb(var(--ink-rgb) / .05);
+  background: rgb(var(--ink-rgb) / .04);
   border: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--ink);
   transition: all 0.2s;
@@ -877,8 +999,8 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
 }
 
 .tech-badge-icon {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -886,73 +1008,136 @@ h1{font-size:clamp(38px,6.2vw,76px);line-height:1.08;letter-spacing:-.045em;font
 }
 
 .tech-badge-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
-/* Shipped Projects Link at bottom of card */
-.station-projects-anchor {
+/* Shipped Projects in this Era */
+.built-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.built-project-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgb(var(--ink-rgb) / .025);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.built-project-item:hover {
+  border-color: rgb(var(--signal-rgb) / .4);
+  background: rgb(var(--ink-rgb) / .045);
+}
+
+.built-project-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
-  font-size: 11.5px;
-  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.projects-count-text {
-  color: var(--mute);
-}
-
-.built-names-inline {
+.built-project-name {
+  font-size: 12.5px;
+  font-weight: 700;
   color: var(--ink);
 }
 
-.station-see-projects-link {
-  color: var(--signal);
+.built-view-link {
+  font-size: 11px;
   font-weight: 600;
+  color: var(--signal);
   text-decoration: none;
-  transition: opacity 0.15s;
   white-space: nowrap;
 }
 
-.station-see-projects-link:hover {
-  opacity: 0.8;
+.built-view-link:hover {
   text-decoration: underline;
+}
+
+.built-private-badge {
+  font-size: 9.5px;
+  color: var(--mute);
+  background: rgb(var(--ink-rgb) / .06);
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.built-project-note {
+  font-size: 11.5px;
+  color: var(--mute);
+  line-height: 1.4;
+}
+
+.built-project-stack {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.stack-mini-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+}
+
+.stack-mini-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Card Bottom Exit Port */
+.card-bottom-exit-port {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  transition: border-color 0.3s;
+}
+
+.is-active .card-bottom-exit-port,
+.is-past .card-bottom-exit-port {
+  border-color: var(--signal);
+}
+
+.exit-port-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background 0.3s;
+}
+
+.is-active .exit-port-dot,
+.is-past .exit-port-dot {
+  background: var(--signal);
+  box-shadow: 0 0 6px var(--signal);
 }
 
 /* --------------------------------------------------------------------------
    ROOTS / BASE OF THE TREE
    -------------------------------------------------------------------------- */
-.tree-roots-card {
-  margin-top: 64px;
-  position: relative;
-  z-index: 2;
-  max-width: 820px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.roots-trunk-node {
-  position: absolute;
-  left: 50%;
-  top: -24px;
-  transform: translateX(-50%);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 12px var(--signal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .roots-card-inner {
-  border-radius: 14px;
-  background: rgb(var(--bg-rgb) / .84);
+  border-radius: 16px;
+  background: rgb(var(--bg-rgb) / .86);
   backdrop-filter: blur(16px);
   border: 1px dashed var(--signal);
   padding: 32px 28px;

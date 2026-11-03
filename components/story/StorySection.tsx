@@ -6,199 +6,120 @@ import {
   CHAPTERS,
   THREADS,
   formatChapterDateRange,
+  type Chapter,
 } from "@/lib/story";
 import { SKILLS } from "@/lib/skills";
 import SkillIcon from "@/components/SkillIcon";
 
-// Path starting at attachment point (Right edge midpoint) and looping counter-clockwise
-function getLeftCardPath(w: number, h: number, r: number): string {
-  const midY = h / 2;
-  const radius = Math.min(r, w / 2, h / 2);
-  return `
-    M ${w} ${midY}
-    L ${w} ${radius}
-    A ${radius} ${radius} 0 0 0 ${w - radius} 0
-    L ${radius} 0
-    A ${radius} ${radius} 0 0 0 0 ${radius}
-    L 0 ${h - radius}
-    A ${radius} ${radius} 0 0 0 ${radius} ${h}
-    L ${w - radius} ${h}
-    A ${radius} ${radius} 0 0 0 ${w} ${h - radius}
-    L ${w} ${midY}
-  `.replace(/\s+/g, " ").trim();
-}
-
-// Path starting at attachment point (Left edge midpoint) and looping clockwise
-function getRightCardPath(w: number, h: number, r: number): string {
-  const midY = h / 2;
-  const radius = Math.min(r, w / 2, h / 2);
-  return `
-    M 0 ${midY}
-    L 0 ${radius}
-    A ${radius} ${radius} 0 0 1 ${radius} 0
-    L ${w - radius} 0
-    A ${radius} ${radius} 0 0 1 ${w} ${radius}
-    L ${w} ${h - radius}
-    A ${radius} ${radius} 0 0 1 ${w - radius} ${h}
-    L ${radius} ${h}
-    A ${radius} ${radius} 0 0 1 0 ${h - radius}
-    L 0 ${midY}
-  `.replace(/\s+/g, " ").trim();
-}
-
-// Responsive SVG border trace starting at the branch arm attachment point and ending there
-function CardBorderTrace({ isLeft, progress }: { isLeft: boolean; progress: number }) {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [dims, setDims] = useState<{ w: number; h: number }>({ w: 480, h: 360 });
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-
-    const updateDims = () => {
-      const rect = svg.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setDims({ w: Math.round(rect.width), h: Math.round(rect.height) });
-      }
-    };
-
-    updateDims();
-    const ro = new ResizeObserver(updateDims);
-    ro.observe(svg);
-    return () => ro.disconnect();
-  }, []);
-
-  const { w, h } = dims;
-  const r = 14;
-  const pathD = isLeft ? getLeftCardPath(w, h, r) : getRightCardPath(w, h, r);
-
-  return (
-    <svg
-      ref={svgRef}
-      className="card-border-trace-svg"
-      aria-hidden="true"
-    >
-      <path
-        d={pathD}
-        className="card-border-trace-path"
-        fill="none"
-        stroke="var(--signal)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        pathLength="100"
-        style={{
-          strokeDasharray: "100",
-          strokeDashoffset: Math.max(0, 100 - progress),
-          opacity: progress > 0 ? 1 : 0,
-          filter: "drop-shadow(0 0 7px var(--signal))",
-        }}
-      />
-    </svg>
-  );
-}
-
+/**
+ * StorySection Component
+ * 
+ * Features:
+ * - Wide horizontal layout for optimal storytelling (no 50% split squishing)
+ * - Orthogonal circuit line flowing from vertical order into horizontal rail
+ * - Dynamic scroll illumination: text and circuit follow the line's arrival
+ * - Smooth dimming of past/future milestones so focus remains locked on active chapter
+ * - Direct deep-links to projects in /projects#project-${slug}
+ * - Quick-jump sticky chapter HUD for seamless timeline navigation
+ */
 export default function StorySection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const [trunkHeightPx, setTrunkHeightPx] = useState(0);
-  const [borderProgresses, setBorderProgresses] = useState<number[]>([]);
+  const [activeChapterIndex, setActiveChapterIndex] = useState(0);
+  const [chapterProgresses, setChapterProgresses] = useState<number[]>(
+    () => CHAPTERS.map(() => 0)
+  );
 
-  // Zero chapter is the origin milestone; remaining chapters form the connected timeline
   const zeroChapter = CHAPTERS[0];
   const timelineChapters = CHAPTERS.slice(1);
 
-  // Track scroll position through the journey:
-  // Each card remains sticky centered in view while its progression completes
+  // Smooth scroll tracking without layout thrashing
   useEffect(() => {
     let rafId: number | null = null;
     const section = sectionRef.current;
     if (!section) return;
 
-    const onScroll = () => {
+    const handleScroll = () => {
       if (rafId !== null) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
         const windowH = window.innerHeight;
-        const stickyTop = Math.max(96, windowH * 0.5 - 190);
-        const traceDistance = 240; // Snappy trace duration in px of scroll
+        // Focal center line in the viewport where stories are read
+        const focalY = windowH * 0.45;
 
-        const stages = Array.from(section.querySelectorAll<HTMLElement>(".milestone-scroll-stage"));
-        if (!canvasRef.current || stages.length === 0) return;
+        const stageEls = Array.from(
+          section.querySelectorAll<HTMLElement>(".chronicle-station")
+        );
+        if (stageEls.length === 0) return;
 
-        const cRect = canvasRef.current.getBoundingClientRect();
-        const canvasH = cRect.height;
+        const progresses: number[] = [];
+        let currentActive = 0;
+        let minDistanceToCenter = Infinity;
 
-        // Measure each node's center Y relative to canvas top
-        const nodePositions = stages.map((stage) => {
-          const nodeEl = stage.querySelector<HTMLElement>(".tree-trunk-node");
-          if (nodeEl) {
-            const nRect = nodeEl.getBoundingClientRect();
-            return (nRect.top + nRect.height / 2) - cRect.top;
+        stageEls.forEach((el, idx) => {
+          const rect = el.getBoundingClientRect();
+          const cardCenter = rect.top + rect.height * 0.35;
+          const distToFocal = cardCenter - focalY;
+
+          // Progress calculation: 0 when well below focal zone, 100 when reached
+          // Transitions across a smooth 320px window
+          const enterThreshold = windowH * 0.75;
+          const fullThreshold = focalY;
+          let p = 0;
+
+          if (rect.top <= fullThreshold) {
+            p = 100;
+          } else if (rect.top < enterThreshold) {
+            p = Math.round(
+              ((enterThreshold - rect.top) / (enterThreshold - fullThreshold)) * 100
+            );
+          } else {
+            p = 0;
           }
-          return stage.offsetTop + 160;
+          progresses.push(p);
+
+          // Find the chapter closest to the focal reading center
+          const absDist = Math.abs(distToFocal);
+          if (rect.top <= focalY + 120 && rect.bottom >= focalY - 80) {
+            if (absDist < minDistanceToCenter) {
+              minDistanceToCenter = absDist;
+              currentActive = idx;
+            }
+          }
         });
 
-        // 1. Calculate each stage's border progress:
-        // A stage's border ONLY traces when it is sticky centered and previous stages completed
-        const progressArr: number[] = [];
-        stages.forEach((stage, i) => {
-          if (i > 0 && progressArr[i - 1] < 100) {
-            progressArr.push(0);
-            return;
-          }
-
-          const sRect = stage.getBoundingClientRect();
-          const scrolled = stickyTop - sRect.top;
-          if (scrolled <= 0) {
-            progressArr.push(0);
+        // Fallback for current active if none strictly intersected
+        if (minDistanceToCenter === Infinity) {
+          const firstVisible = progresses.findIndex((p) => p > 0 && p < 100);
+          if (firstVisible !== -1) {
+            currentActive = firstVisible;
           } else {
-            const p = Math.min(scrolled / traceDistance, 1) * 100;
-            progressArr.push(p);
-          }
-        });
-
-        setBorderProgresses(progressArr);
-
-        // 2. Calculate continuous active trunk height (in pixels from canvas top):
-        // Find the active milestone (first stage with progress < 100):
-        const activeIdx = progressArr.findIndex((p) => p < 100);
-
-        let trunkPx = 0;
-        if (activeIdx === -1) {
-          // All stages completed! Trunk flows down to continuous roots
-          trunkPx = canvasH - 60;
-        } else {
-          const targetNodeY = nodePositions[activeIdx];
-          const prevNodeY = activeIdx === 0 ? 0 : nodePositions[activeIdx - 1];
-          const sRect = stages[activeIdx].getBoundingClientRect();
-
-          if (sRect.top <= stickyTop) {
-            // Stage is sticky centered and currently tracing or holding!
-            // Trunk line is anchored EXACTLY at this stage's node with zero gap.
-            trunkPx = targetNodeY;
-          } else {
-            // Stage is approaching the center from below!
-            // Line travels smoothly from previous node to target node.
-            const approach = Math.min(Math.max((windowH - sRect.top) / (windowH - stickyTop), 0), 1);
-            trunkPx = prevNodeY + approach * (targetNodeY - prevNodeY);
+            const lastCompleted = progresses.map((p, i) => (p >= 100 ? i : -1)).filter((i) => i >= 0).pop();
+            currentActive = lastCompleted !== undefined ? lastCompleted : 0;
           }
         }
 
-        setTrunkHeightPx(trunkPx);
+        setActiveChapterIndex(currentActive);
+        setChapterProgresses(progresses);
       });
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    onScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+    handleScroll();
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
+
+  const scrollToChapter = (chapterId: string) => {
+    const el = document.getElementById(`chronicle-${chapterId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
 
   return (
     <section
@@ -210,8 +131,27 @@ export default function StorySection() {
       {/* Invisible anchor for backward compatibility */}
       <span id="story" style={{ position: "absolute", top: 0 }} aria-hidden="true" />
 
+      {/* Floating Chapter HUD / Mini Navigator */}
+      <div className="chronicle-hud font-mono" aria-hidden="true">
+        <div className="hud-pill">
+          <span className="hud-pulse" />
+          <span className="hud-meta">
+            CH {String(activeChapterIndex + 1).padStart(2, "0")} / {CHAPTERS.length}:
+          </span>
+          <span className="hud-title">{CHAPTERS[activeChapterIndex]?.title || "Chronicle"}</span>
+          <span className="hud-progress-bar">
+            <span
+              className="hud-progress-fill"
+              style={{
+                width: `${Math.round(((activeChapterIndex + 1) / CHAPTERS.length) * 100)}%`,
+              }}
+            />
+          </span>
+        </div>
+      </div>
+
       <div className="section-container">
-        {/* Section Header: Pure personal Journey narrative */}
+        {/* Section Header */}
         <div className="story-tree-header">
           <div className="story-eyebrow-row font-mono">
             <span className="story-pulse-dot" aria-hidden="true" />
@@ -225,9 +165,14 @@ export default function StorySection() {
             The chronological journey of a pre-engineering student who started with zero coding knowledge, stepping through pointers, algorithms, networks, and production scale over 30 months.
           </p>
 
-          {/* Zero Starting Point - Flush against bottom, directly connected to trunk line */}
-          <div className="zero-origin-wrapper" id="milestone-zero">
-            <article className="tree-station-card card-zero-origin">
+          {/* Chapter 0: Zero Origin Milestone */}
+          <div
+            id="chronicle-zero"
+            className={`chronicle-station station-zero ${
+              activeChapterIndex === 0 ? "is-active" : activeChapterIndex > 0 ? "is-past" : ""
+            }`}
+          >
+            <article className="chronicle-card card-zero-origin">
               <div className="station-card-top">
                 <span className="station-time-pill font-mono">MAY 2024</span>
                 <span className="station-commit-tag font-mono">
@@ -236,17 +181,32 @@ export default function StorySection() {
                 </span>
               </div>
 
-              <h3 className="station-title">
-                {zeroChapter.title}
-                <span className="terminal-caret" aria-hidden="true">_</span>
-              </h3>
+              <div className="card-headline-wrap">
+                <h3 className="station-title">
+                  {zeroChapter.title}
+                  <span className="terminal-caret" aria-hidden="true">_</span>
+                </h3>
+                {zeroChapter.headline && (
+                  <div className="station-headline font-mono">{zeroChapter.headline}</div>
+                )}
+              </div>
 
               <div className="station-narrative-box">
                 <div className="narrative-label font-mono">THE JOURNEY AT THIS STEP</div>
-                <p className="narrative-body">{zeroChapter.line}</p>
+                <p className="narrative-body">{zeroChapter.story || zeroChapter.line}</p>
               </div>
 
-              {/* Physical Genesis Socket anchoring trunk line flush with card bottom */}
+              {zeroChapter.breakthrough && (
+                <div className="station-breakthrough-box">
+                  <span className="breakthrough-quote-mark" aria-hidden="true">“</span>
+                  <div className="breakthrough-content">
+                    <span className="breakthrough-label font-mono">ENGINEERING BREAKTHROUGH</span>
+                    <p className="breakthrough-text">{zeroChapter.breakthrough}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Physical Genesis Socket anchoring trunk line */}
               <div className="zero-bottom-port" aria-hidden="true">
                 <span className="zero-port-core" />
               </div>
@@ -254,81 +214,99 @@ export default function StorySection() {
           </div>
         </div>
 
-        {/* Floating Connected Timeline Canvas - Starts flush with the bottom border of Zero */}
-        <div className="story-tree-canvas" ref={canvasRef}>
-          {/* Central Trunk Spine */}
-          <div className="tree-trunk-line" aria-hidden="true">
-            <div
-              className="tree-trunk-progress"
-              style={{ height: `${Math.round(trunkHeightPx)}px` }}
-            />
-          </div>
+        {/* Continuous Pipeline Stream: Vertical line flowing down, turning into horizontal rails */}
+        <div className="chronicle-pipeline-canvas">
+          {timelineChapters.map((ch, idx) => {
+            const chapterIndex = idx + 1;
+            const unlockedSkills = SKILLS.filter((s) => ch.unlocks.includes(s.name));
+            const dateRange = formatChapterDateRange(ch);
+            const progress = chapterProgresses[chapterIndex] || 0;
+            const isActive = activeChapterIndex === chapterIndex;
+            const isPast = activeChapterIndex > chapterIndex;
 
-          {/* Milestone Station Stages: Card sticks centered in view while progression loops */}
-          <div className="tree-stations-flow">
-            {timelineChapters.map((ch, idx) => {
-              const chapterIndex = idx + 1;
-              const isLeft = idx % 2 === 0;
-              const alignmentClass = isLeft ? "branch-left" : "branch-right";
-              const unlockedSkills = SKILLS.filter((s) => ch.unlocks.includes(s.name));
-              const dateRange = formatChapterDateRange(ch);
-              const borderP = borderProgresses[idx] || 0;
-              const isPast = borderP >= 100;
+            return (
+              <div
+                key={ch.id}
+                id={`chronicle-${ch.id}`}
+                className={`chronicle-station station-node ${
+                  isActive ? "is-active" : isPast ? "is-past" : ""
+                }`}
+                data-index={chapterIndex}
+              >
+                {/* Vertical Incoming Conduit connecting previous node to this card */}
+                <div className="conduit-vertical-in" aria-hidden="true">
+                  <span className="conduit-line" />
+                  <span
+                    className="conduit-progress"
+                    style={{
+                      height: `${progress}%`,
+                    }}
+                  />
+                  <div className="conduit-junction-node">
+                    <span className="junction-core" />
+                    {isActive && <span className="junction-pulse" />}
+                  </div>
+                </div>
 
-              return (
-                <div
-                  key={ch.id}
-                  id={`milestone-${ch.id}`}
-                  className="milestone-scroll-stage"
-                  data-index={chapterIndex}
-                >
-                  <div
-                    className={`tree-station-row ${alignmentClass}${
-                      borderP > 0 ? " is-active" : ""
-                    }${isPast ? " is-past" : ""}`}
-                  >
-                    {/* Central Node on Spine with Active Pulse */}
-                    <div className="tree-trunk-node" aria-hidden="true">
-                      <span className="trunk-outer-ring">
-                        <span className="trunk-inner-core" />
-                      </span>
-                      {borderP > 0 && <span className="trunk-halo-pulse" />}
-                    </div>
-
-                    {/* Connecting Arm between Spine and Card */}
-                    <div
-                      className="tree-branch-arm"
-                      aria-hidden="true"
+                {/* Wide Horizontal Chronicle Card */}
+                <article className="chronicle-card horizontal-story-card">
+                  {/* Horizontal Circuit Rail traversing the card top */}
+                  <div className="card-circuit-rail" aria-hidden="true">
+                    <span className="rail-track" />
+                    <span
+                      className="rail-signal-beam"
                       style={{
-                        background: borderP > 0 ? "var(--signal)" : undefined,
-                        boxShadow: borderP > 0 ? "0 0 8px var(--signal)" : undefined,
+                        width: `${progress}%`,
                       }}
                     />
+                  </div>
 
-                    {/* Station Card with Perimeter Border Trace starting at branch arm */}
-                    <article className="tree-station-card">
-                      {/* Responsive perimeter trace from attachment point */}
-                      <CardBorderTrace isLeft={isLeft} progress={borderP} />
+                  {/* Header Row: Chapter ID, Timing & Git Commit */}
+                  <div className="station-card-top">
+                    <div className="station-header-left">
+                      <span className="station-chapter-num font-mono">
+                        CHAPTER {String(chapterIndex + 1).padStart(2, "0")} / {CHAPTERS.length}
+                      </span>
+                      <span className="station-time-pill font-mono">{dateRange}</span>
+                    </div>
 
-                      {/* Header: Timing Badge & Git Commit */}
-                      <div className="station-card-top">
-                        <span className="station-time-pill font-mono">{dateRange}</span>
-                        <span className="station-commit-tag font-mono">
-                          <span className="commit-prefix">commit: </span>
-                          <span>"{ch.commit}"</span>
-                        </span>
-                      </div>
+                    <span className="station-commit-tag font-mono" title={ch.commit}>
+                      <span className="commit-prefix">commit: </span>
+                      <span>"{ch.commit}"</span>
+                    </span>
+                  </div>
 
-                      {/* Milestone Title */}
-                      <h3 className="station-title">{ch.title}</h3>
+                  {/* Title & Architectural Headline */}
+                  <div className="card-headline-wrap">
+                    <h3 className="station-title">{ch.title}</h3>
+                    {ch.headline && (
+                      <div className="station-headline font-mono">{ch.headline}</div>
+                    )}
+                  </div>
 
-                      {/* Narrative Journey */}
+                  {/* 2-Column Responsive Story Grid: Story on Left, Technical Proof on Right */}
+                  <div className="card-content-grid">
+                    {/* Left Column: Full Narrative Journey & Breakthrough */}
+                    <div className="story-left-col">
                       <div className="station-narrative-box">
-                        <div className="narrative-label font-mono">THE JOURNEY AT THIS STEP</div>
-                        <p className="narrative-body">{ch.line}</p>
+                        <div className="narrative-label font-mono">THE CHRONICLE AT THIS MILESTONE</div>
+                        <p className="narrative-body">{ch.story || ch.line}</p>
                       </div>
 
-                      {/* Core Concepts Mastered */}
+                      {ch.breakthrough && (
+                        <div className="station-breakthrough-box">
+                          <span className="breakthrough-quote-mark" aria-hidden="true">“</span>
+                          <div className="breakthrough-content">
+                            <span className="breakthrough-label font-mono">ENGINEERING BREAKTHROUGH</span>
+                            <p className="breakthrough-text">{ch.breakthrough}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right Column: Concepts Mastered, Skills Unlocked, Shipped Systems */}
+                    <div className="story-right-col">
+                      {/* Concepts Mastered */}
                       {ch.learned.length > 0 && (
                         <div className="station-concepts-group">
                           <div className="group-label font-mono">CONCEPTS MASTERED</div>
@@ -347,11 +325,11 @@ export default function StorySection() {
                         </div>
                       )}
 
-                      {/* Skills Started / Unlocked */}
+                      {/* Skills Unlocked */}
                       {unlockedSkills.length > 0 && (
                         <div className="station-skills-group">
                           <div className="group-label font-mono">
-                            SKILLS UNLOCKED IN THIS ERA (+{unlockedSkills.length})
+                            SKILLS UNLOCKED (+{unlockedSkills.length})
                           </div>
                           <div className="skills-badge-grid">
                             {unlockedSkills.map((s) => (
@@ -370,38 +348,67 @@ export default function StorySection() {
                         </div>
                       )}
 
-                      {/* Shipped Systems Footer Note & Link to Projects Page */}
+                      {/* Shipped Systems in this Era */}
                       {ch.built.length > 0 && (
-                        <div className="station-projects-anchor font-mono">
-                          <span className="projects-count-text">
-                            Built {ch.built.length} system{ch.built.length > 1 ? "s" : ""} in this era:{" "}
-                            <strong className="built-names-inline">
-                              {ch.built.map((b) => b.name).join(", ")}
-                            </strong>
-                          </span>
-                          <Link
-                            href={ch.built[0]?.slug ? `/projects#project-${ch.built[0].slug}` : "/projects"}
-                            className="station-see-projects-link"
-                            data-cursor="hover"
-                          >
-                            View in Projects ↗
-                          </Link>
+                        <div className="station-built-group">
+                          <div className="group-label font-mono">
+                            SYSTEMS SHIPPED IN THIS ERA ({ch.built.length})
+                          </div>
+                          <div className="built-items-list">
+                            {ch.built.map((b, bIdx) => (
+                              <div key={bIdx} className="built-project-item">
+                                <div className="built-project-header">
+                                  <span className="built-project-name">{b.name}</span>
+                                  {b.slug ? (
+                                    <Link
+                                      href={`/projects#project-${b.slug}`}
+                                      className="built-view-link font-mono"
+                                      data-cursor="hover"
+                                    >
+                                      View Project ↗
+                                    </Link>
+                                  ) : b.private ? (
+                                    <span className="built-private-badge font-mono">
+                                      Private Repository
+                                    </span>
+                                  ) : null}
+                                </div>
+                                {b.note && <p className="built-project-note">{b.note}</p>}
+                                <div className="built-project-stack">
+                                  {b.stack.map((st, stIdx) => (
+                                    <span key={stIdx} className="stack-mini-icon" title={st}>
+                                      <SkillIcon name={st} />
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       )}
-                    </article>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+
+                  {/* Outgoing port at card bottom */}
+                  <div className="card-bottom-exit-port" aria-hidden="true">
+                    <span className="exit-port-dot" />
+                  </div>
+                </article>
+              </div>
+            );
+          })}
 
           {/* Continuous Roots Station */}
-          <div className="tree-roots-card">
-            <div className="roots-trunk-node" aria-hidden="true">
-              <span className="trunk-inner-core" />
+          <div className="chronicle-station station-roots" id="chronicle-roots">
+            <div className="conduit-vertical-in" aria-hidden="true">
+              <span className="conduit-line" />
+              <span className="conduit-progress" style={{ height: "100%" }} />
+              <div className="conduit-junction-node">
+                <span className="junction-core" />
+              </div>
             </div>
 
-            <div className="roots-card-inner">
+            <article className="chronicle-card roots-card-inner">
               <div className="roots-top-row font-mono">
                 <span className="roots-tag">CONTINUOUS ROOTS</span>
                 <span className="roots-badge">HEAD → main</span>
@@ -433,7 +440,7 @@ export default function StorySection() {
                   <span className="cta-arrow" aria-hidden="true">→</span>
                 </Link>
               </div>
-            </div>
+            </article>
           </div>
         </div>
       </div>

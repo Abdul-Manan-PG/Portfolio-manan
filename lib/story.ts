@@ -21,7 +21,10 @@ export type Chapter = {
   end?: string | "now"; // "YYYY-MM"
   commit: string;
   title: string;
+  headline?: string;
   line: string;
+  story: string;
+  breakthrough?: string;
   learned: Learned[];
   built: Built[];
   unlocks: string[]; // unlocks = SKILLS names first used here
@@ -36,7 +39,10 @@ export const CHAPTERS: Chapter[] = [
     start: "2024-05",
     commit: "init: pre-engineering student, no code yet",
     title: "Zero",
+    headline: "Pre-Engineering Student, Zero Lines of Code",
     line: "A pre-engineering student who knew nothing about computer science or coding.",
+    story: "Starting with zero background in computer science, I was a pre-engineering student who had never written a single line of code or opened a terminal. There was no roadmap, only an intense curiosity about how digital systems function beneath the glass. Taking the first step was about overcoming the intimidation of an entirely unfamiliar discipline and committing to learning software engineering from the ground up.",
+    breakthrough: "Every engineer begins at zero; the only difference is the willingness to embrace the learning curve.",
     learned: [],
     built: [],
     unlocks: [],
@@ -48,7 +54,10 @@ export const CHAPTERS: Chapter[] = [
     start: "2024-06",
     commit: "feat: html, css, javascript, website and internet basics",
     title: "The web trio",
+    headline: "Deciphering the Web & Rendering Interfaces",
     line: "Started with website and internet fundamentals, then HTML, CSS, and JavaScript. Practiced by creating frontend clones (Netflix, Spotify, etc.) in a private web_development repository and built interactive applications.",
+    story: "I began my hands-on coding journey with website and internet fundamentals, stepping through HTML5, CSS3, and vanilla JavaScript. Rather than just skimming syntax, I focused on understanding how the internet actually works—how DNS translates domain names, how HTTP request-response cycles flow, and how the browser parser converts markup into the Document Object Model (DOM). To develop intuition for layouts and responsiveness, I reverse-engineered interfaces by building pixel-perfect clones of Netflix and Spotify in a private development repository, alongside an interactive calculation engine.",
+    breakthrough: "Web applications are state transformed into interactive visual structures.",
     learned: [
       { label: "Website and internet basics", icon: "network" },
       { label: "HTML5 semantic structure", icon: "html5" },
@@ -81,7 +90,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2024-11",
     commit: "feat: decision making, conditional logic, loops",
     title: "Decision making & loops",
+    headline: "Boolean Logic & Algorithmic Control Flow",
     line: "Learned core programmatic decision making, boolean logic, while/for loops, and algorithmic control flow through practical scripts in Python.",
+    story: "Stepping into Python marked the transition from static layouts to real algorithmic computation. I focused deeply on programmatic decision making: boolean algebra, truth tables, complex conditional branching (if-elif-else), and looping constructs (for, while, nested iterations). Through terminal-based number guessing engines and logic scripts, I learned how to model real-world rules and control flow in software.",
+    breakthrough: "Algorithms begin with decision trees: every complex system is a sequence of simple conditions executed with relentless speed.",
     learned: [
       { label: "Decision making & conditional branching", icon: "gitbranch" },
       { label: "Loops & iteration control", icon: "terminal" },
@@ -107,7 +119,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2025-01",
     commit: "feat: functions, pointers, references, memory",
     title: "Functions, pointers & memory",
+    headline: "Down to the Metal with C++ Memory",
     line: "Dove deep into modular functions, pointer arithmetic, memory references, and procedural program structure in C++.",
+    story: "Moving to C++ brought me face-to-face with hardware memory. I dove into procedural program design, call stacks, variable scopes, and the defining concepts of systems programming: raw memory addresses, pointers, dereferencing, pointer arithmetic, and heap allocation. Applying these fundamentals, I architected a Pharmacy Management System in procedural C++, managing persistent records via binary and structured file streams.",
+    breakthrough: "Understanding memory addresses demystifies computers: data isn't abstract, it lives at specific physical coordinates in RAM.",
     learned: [
       { label: "Functions & modular code design", icon: "terminal" },
       { label: "Pointers & memory addresses", icon: "cplusplus" },
@@ -133,7 +148,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2025-03",
     commit: "feat: oop in c++, python, and javascript",
     title: "Object-Oriented Programming",
+    headline: "Architectural Abstraction across C++, Python, and JS",
     line: "Mastered OOP fundamentals across C++, Python, and JavaScript: classes, encapsulation, inheritance, polymorphism, abstraction, and object-oriented design patterns.",
+    story: "Object-oriented programming revolutionized how I conceptualized systems. Rather than viewing code as monolithic procedural scripts, I learned to design self-contained, cooperating entities. I mastered encapsulation, class composition, inheritance hierarchies, runtime polymorphism with virtual tables, and abstract interfaces across C++, Python, and JavaScript. I proved these principles by building a robust E-Voting System in C++ designed with strict validation and audit logging.",
+    breakthrough: "Great architecture doesn't just solve problems—it hides unnecessary details behind clean, immutable contracts.",
     learned: [
       { label: "OOP in C++, Python, & JavaScript", icon: "cplusplus" },
       { label: "Classes, objects & encapsulation", icon: "binary" },
@@ -159,7 +177,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2025-04",
     commit: "feat: database systems, sql server, relational schemas",
     title: "Database systems & SQL Server",
+    headline: "Relational Schemas, Normalization & ACID Guarantees",
     line: "Studied relational database systems, schema normalization (1NF–3NF), complex SQL joins, indexing, and ACID transactions in Microsoft SQL Server.",
+    story: "Recognizing that persistent data is the backbone of production applications, I immersed myself in relational database management systems and Microsoft SQL Server. I mastered Entity-Relationship modeling, relational algebra, schema normalization from First to Third Normal Form (1NF–3NF), multi-table JOINs, indexing strategies, and transactional ACID guarantees. I engineered the database architecture and Python backend for a multi-category Game Store web platform.",
+    breakthrough: "Code is temporary; data is forever. A well-normalized schema outlives the frameworks written to query it.",
     learned: [
       { label: "Relational database management systems", icon: "database" },
       { label: "Microsoft SQL Server & T-SQL", icon: "database" },
@@ -185,7 +206,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2025-05",
     commit: "feat: react, component architecture, hooks",
     title: "Component architecture with React",
+    headline: "Reactive State, Virtual DOM & Tailwind Styling",
     line: "Mastered modern frontend engineering with React: component composition, hooks, state management, props drilling elimination, virtual DOM, and Tailwind CSS.",
+    story: "I embraced modern frontend engineering by mastering React and component-driven architecture. I learned how the Virtual DOM minimizes layout thrashing, how unidirectional data flow maintains predictable state, and how React hooks (useState, useEffect, custom hooks) separate business logic from UI rendering. Combining this with Tailwind CSS utility classes, I built the responsive frontend for the Game Store, creating fluid, animated user experiences.",
+    breakthrough: "Component thinking transforms UI from chaotic HTML pages into predictable, reusable design systems.",
     learned: [
       { label: "React component architecture", icon: "react" },
       { label: "Hooks: useState, useEffect, custom hooks", icon: "react" },
@@ -211,7 +235,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2025-08",
     commit: "feat: dsa, linked lists, stacks, vectors, trees, graphs",
     title: "Data structures and algorithms",
+    headline: "The Algorithmic Summer: Grinding Core Computer Science",
     line: "Studied core DSA concepts without building end-user applications: linked lists, stacks, vectors/dynamic arrays, hash tables, trees, and graphs. Solved numerous algorithmic LeetCode problems gathered in a dedicated GitHub repository.",
+    story: "For an entire summer, I set aside application building to focus exclusively on foundational computer science. I implemented core data structures from scratch: singly and doubly linked lists, stacks, circular queues, dynamic vectors, hash tables with collision handling, binary search trees, and graphs. I practiced algorithm paradigms—recursion, divide-and-conquer, greedy heuristics, BFS, and DFS—solving dozens of algorithmic LeetCode problems and documenting every tested solution in a public GitHub repository.",
+    breakthrough: "Data structures shape algorithms; choosing the right memory layout makes complex problems trivially fast.",
     learned: [
       { label: "Linked lists (singly & doubly)", icon: "binary" },
       { label: "Stacks & queues", icon: "binary" },
@@ -240,7 +267,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2026-01",
     commit: "feat: chatgo, computer networks, socket programming",
     title: "ChatGo & Computer Networks",
+    headline: "Socket Protocols & Multi-Machine Real-Time Networking",
     line: "Explored computer networking fundamentals from first principles: TCP/UDP protocols, socket programming, client-server models, and built ChatGo as a multi-device networked communication platform.",
+    story: "Studying computer networking fundamentals demystified the protocols that power the global web: TCP reliable handshakes, UDP datagrams, subnetting, and socket programming. Working on ChatGo as a collaborative team project, we built a socket-driven communication system in Python using Flask and Socket.IO. We successfully deployed and tested the application across separate physical laptops on local networks, routing real-time messages and media packets.",
+    breakthrough: "The internet is not a black box—it is an intricate web of state machines agreeing on packet structures over lossy wires.",
     learned: [
       { label: "Computer networks: TCP/IP & UDP", icon: "network" },
       { label: "Socket programming & real-time events", icon: "socketio" },
@@ -266,7 +296,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2026-01",
     commit: "feat: fastgo, custom dsa, routing, crow c++",
     title: "FastGo & Algorithmic Systems",
+    headline: "Bare-Metal Algorithms: Zero STL, Dijkstra Routing & Crow C++",
     line: "Applied advanced DSA to real-time systems: stacks, queues, priority max-heaps, and hash tables written from scratch with zero STL, powering FastGo's dynamic shortest-path delivery engine.",
+    story: "With FastGo, I bridged low-level algorithmic mastery with live web applications. To achieve maximum throughput, I banned the C++ Standard Template Library, writing custom priority max-heaps, quadratic probing hash tables, and dynamic Dijkstra graph routing entirely from scratch. I wrapped this high-performance core in a Crow C++ microservice REST API, connected it to an interactive React visualizer, and simulated campus delivery routing around real-time simulated obstacles.",
+    breakthrough: "When standard libraries become a crutch, building custom memory allocations unlocks true hardware performance.",
     learned: [
       { label: "Advanced stacks & priority max-heaps", icon: "binary" },
       { label: "Custom non-STL hash tables", icon: "binary" },
@@ -293,7 +326,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2026-03",
     commit: "feat: assembly, cpu registers, snake game",
     title: "Assembly & Computer Organization",
+    headline: "Bare Silicon: CPU Registers, Interrupts & Raw Assembly",
     line: "Studied computer organization, x86 assembly language, CPU registers, interrupts, and memory addresses. Built a classic Snake game written entirely in raw assembly.",
+    story: "I ventured into the lowest layer of software execution: x86 assembly language and computer organization. I studied how silicon CPUs execute instructions using general-purpose registers (EAX, EBX, ECX, EDX), the instruction pointer, stack frame management, and BIOS hardware interrupts. To master low-level interaction, I programmed an entire Snake Game from scratch in raw assembly, writing directly to memory-mapped video buffers.",
+    breakthrough: "High-level abstractions are human conveniences; at the silicon level, all computing is arithmetic and register jumps.",
     learned: [
       { label: "x86 Assembly language", icon: "assembly" },
       { label: "CPU architecture & registers", icon: "terminal" },
@@ -319,7 +355,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2026-04",
     commit: "feat: security, dos and ddos firewall, packet inspection",
     title: "Information Security & DDoS Firewall",
+    headline: "Threat Modeling, Cryptography & Traffic Mitigation",
     line: "Explored network security, cryptography, penetration testing, and packet inspection. Built a custom DoS and DDoS interception firewall in Python protecting web applications against volumetric attacks.",
+    story: "In the heavy semester, I explored information security and defensive engineering. I studied cryptographic hashing, asymmetric key exchange, session hijacking, and defense-in-depth against SQL injection and cross-site scripting (XSS). To defend against volumetric floods, I built a custom Python packet-interception firewall for a PERN application, featuring dynamic IP rate-limiting and connection quarantine tables, audited against attack payloads simulated from Linux.",
+    breakthrough: "Security cannot be an afterthought bolted onto code—it must be architected into every layer from inception.",
     learned: [
       { label: "Information security & cryptography", icon: "shieldcheck" },
       { label: "Packet inspection & traffic analysis", icon: "network" },
@@ -353,7 +392,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2026-05",
     commit: "feat: ai algorithms, state-space search, heuristics",
     title: "AI Search & Heuristic Solvers",
+    headline: "State-Space Exploration & Informed Heuristics",
     line: "Explored core artificial intelligence techniques: informed search, A*, Breadth-First Search, Depth-First Search, heuristics, and state-space exploration algorithms.",
+    story: "I explored artificial intelligence from first principles, studying state-space representation, combinatorial search trees, and algorithmic pruning. I implemented informed search strategies including A*, Breadth-First Search, and Depth-First Search, developing admissibility and consistency heuristics (such as Manhattan distance and linear conflicts) to solve sliding tile and 8-puzzle challenges with minimal step expansions.",
+    breakthrough: "Intelligence in software is the art of evaluating heuristic promises to navigate immense exponential possibilities.",
     learned: [
       { label: "A* search & heuristic functions", icon: "brain" },
       { label: "Breadth-First & Depth-First Search", icon: "binary" },
@@ -379,7 +421,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2026-05",
     commit: "feat: ai parking system, computer vision, space detection",
     title: "Applied AI & Parking Vision",
+    headline: "Computer Vision, Spatial Detection & Model Inference",
     line: "Engineered an intelligent parking management system utilizing computer vision and AI model inference to track space occupancy in real time.",
+    story: "Moving AI from theoretical puzzles to physical environments, I engineered an automated parking space detection platform. Leveraging OpenCV and computer vision techniques, the system captures real-time video frames, extracts region-of-interest parking bays, and runs inferencing to classify occupancy status with sub-second latency. I connected the visual pipeline to a Next.js administrative dashboard and PostgreSQL database.",
+    breakthrough: "The most impactful AI systems marry computer vision inference with responsive, reliable full-stack software.",
     learned: [
       { label: "Computer vision & frame processing", icon: "brain" },
       { label: "Object detection & spatial analysis", icon: "brain" },
@@ -405,7 +450,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2026-08",
     commit: "feat: messpro in production, 600+ users, aws ec2",
     title: "MessPro in Production",
+    headline: "Production Scale: 600+ Real Users, AWS EC2 & Nginx Balancing",
     line: "Served as Team Lead and System Architect for MessPro, a mission-critical hostel management platform deployed on AWS EC2 with Nginx load balancing, serving 600+ real daily users across 2 hostels.",
+    story: "I stepped into the role of Team Lead and System Architect for MessPro, a mission-critical hostel management platform designed for university students. Deployed on AWS EC2, the production system utilizes Nginx reverse-proxy load balancing, Redis in-memory session caching, and WebSocket event feeds. MessPro actively serves over 600 daily student users across 2 university hostels at UET KSK, tested to support bursts up to 2,000+ concurrent requests.",
+    breakthrough: "Writing code is only 20% of engineering; managing live users, zero downtime, database migrations, and team velocity is the other 80%.",
     learned: [
       { label: "AWS EC2 deployment & infrastructure", icon: "aws" },
       { label: "Nginx reverse proxy & load balancing", icon: "nginx" },
@@ -433,7 +481,10 @@ export const CHAPTERS: Chapter[] = [
     end: "2026-09",
     commit: "feat: freelance client delivery, autosms, flutter",
     title: "Freelance Delivery: Auto SMS",
+    headline: "Commercial Delivery: Mobile Flutter Automation for Clients",
     line: "Delivered commercial client solutions as a freelance software engineer. Architected Auto SMS, a cross-platform mobile utility that automates multi-device SMS dispatching for an agency.",
+    story: "Branching into freelance commercial software development, I partnered with an agency client to solve multi-device messaging bottlenecks. I architected and shipped Auto SMS, a cross-platform Flutter mobile application that interfaces with device telephony services and background schedulers to automate SMS delivery across multiple SIMs and numbers, satisfying strict client specifications and deadlines.",
+    breakthrough: "Freelancing proves your skills in the market: delivering value means translating fuzzy business requirements into working software.",
     learned: [
       { label: "Client requirements & freelance delivery", icon: "users" },
       { label: "Flutter mobile architecture", icon: "flutter" },
@@ -459,7 +510,10 @@ export const CHAPTERS: Chapter[] = [
     end: "now",
     commit: "wip: university attendance system, .net c#",
     title: "Enterprise Systems & UET Attendance",
+    headline: "Ongoing Frontier: Enterprise .NET, Operating Systems & University Automation",
     line: "Building the University of Engineering and Technology's attendance and weekly schedule system, while learning operating systems, machine learning and enterprise application development.",
+    story: "Today, I am engineering the official attendance and timetable scheduling system for the University of Engineering and Technology (UET). Built with a Flutter mobile client and an enterprise .NET C# backend leveraging Entity Framework and N-tier architecture, the platform automates teacher lecture sessions, dynamic student QR verification, and conflict-free weekly scheduling, while I deepen my studies in operating systems and machine learning.",
+    breakthrough: "Engineering is not a destination with a finish line—it is a continuous pursuit of architectural elegance and technical excellence.",
     learned: [
       { label: "Operating systems", icon: "terminal" },
       { label: "Machine learning", icon: "brain" },
