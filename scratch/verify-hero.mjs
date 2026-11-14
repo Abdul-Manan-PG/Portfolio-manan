@@ -94,7 +94,7 @@ async function run() {
 
     console.log("Navigating to homepage desktop...");
     await client.send("Page.navigate", { url: "http://localhost:3000" });
-    await sleep(2200);
+    await sleep(4500);
     await client.screenshot("50_new_hero_desktop.png");
 
     // Mobile Viewport (390x844)
@@ -106,7 +106,7 @@ async function run() {
       mobile: true,
     });
     await client.send("Page.navigate", { url: "http://localhost:3000" });
-    await sleep(1500);
+    await sleep(4000);
     await client.screenshot("51_new_hero_mobile.png");
 
     client.close();
