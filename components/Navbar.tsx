@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ThemeSwitcher from "./ThemeSwitcher";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -31,15 +30,17 @@ export default function Navbar() {
     const handleScroll = () => {
       setShow(window.scrollY > 24);
 
-      // Determine active section based on scroll position on home page
+      const journeyEl = document.getElementById("journey");
       const projectsEl = document.getElementById("projects");
       const skillsEl = document.getElementById("skills");
-      const scrollPos = window.scrollY + 200;
+      const scrollPos = window.scrollY + 240;
 
       if (skillsEl && scrollPos >= skillsEl.offsetTop) {
         setActiveSection("skills");
       } else if (projectsEl && scrollPos >= projectsEl.offsetTop) {
         setActiveSection("projects");
+      } else if (journeyEl && scrollPos >= journeyEl.offsetTop) {
+        setActiveSection("journey");
       } else {
         setActiveSection("");
       }
@@ -52,8 +53,18 @@ export default function Navbar() {
 
   return (
     <nav className={`nav${show ? " show" : ""}`} aria-label="Main navigation">
-      <Link href="/" className="logo">
-        abdul<i>.</i>manan
+      <Link href="/" className="logo font-mono">
+        abdul<i style={{ color: "var(--signal)" }}>.</i>manan
+      </Link>
+      <Link
+        href="/#journey"
+        className={
+          isJourneyPage || (isHomePage && activeSection === "journey")
+            ? "active"
+            : ""
+        }
+      >
+        Journey
       </Link>
       <Link
         href="/#projects"
@@ -66,21 +77,23 @@ export default function Navbar() {
         Projects
       </Link>
       <Link
-        href="/#skills"
-        className={isHomePage && activeSection === "skills" ? "active" : ""}
+        href="/journey#labs"
+        className=""
       >
-        Skills
+        Labs
       </Link>
-      <Link
-        href="/journey"
-        className={isJourneyPage ? "active" : ""}
+      <a
+        href="/resume.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="nav-link-resume font-mono"
+        title="View Resume (PDF)"
       >
-        Journey
-      </Link>
-      <a className="cta" href="mailto:manan12345ch@gmail.com">
-        Hire me
+        Resume
       </a>
-      <ThemeSwitcher />
+      <a className="cta" href="mailto:manan12345ch@gmail.com">
+        Contact
+      </a>
     </nav>
   );
 }

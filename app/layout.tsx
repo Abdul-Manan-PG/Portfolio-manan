@@ -1,52 +1,119 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import CursorTrail from "@/components/CursorTrail";
+import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
-const sans = Space_Grotesk({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "700"] });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["500"] });
+const sans = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+const body = Inter({
+  subsets: ["latin"],
+  variable: "--font-body",
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["400", "500", "700"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Abdul Manan — AI Software Engineer & System Architect",
-  description: "Portfolio of Abdul Manan: high-performance systems, full-stack products and system architecture.",
+  title: "Abdul Manan — Systems Architect & Full-Stack Engineer",
+  description:
+    "Portfolio of Abdul Manan: Systems Architect and Full-Stack Engineer. Shipped production systems, custom algorithms, and high-scale architecture.",
+  keywords: [
+    "Abdul Manan",
+    "Systems Architect",
+    "Full-Stack Engineer",
+    "C++",
+    "Python",
+    "Distributed Systems",
+    "Next.js",
+    "Docker",
+    "MessPro",
+    "FastGo",
+  ],
+  authors: [{ name: "Abdul Manan" }],
+  creator: "Abdul Manan",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    title: "Abdul Manan — Systems Architect & Full-Stack Engineer",
+    description:
+      "Proof over adjectives: shipped systems, real numbers, and playable labs. Chronological circuit route and architecture catalog.",
+    siteName: "Abdul Manan Portfolio",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Abdul Manan — Systems Architect & Full-Stack Engineer",
+    description:
+      "Proof over adjectives: shipped systems, real numbers, and playable labs.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
-export const viewport: Viewport = { viewportFit: "cover", themeColor: "#DCDEDF" };
 
-const themeInitScript = `
-(function() {
-  try {
-    var params = new URLSearchParams(window.location.search);
-    var urlTheme = params.get('theme');
-    var valid = ['kashi', 'lacquer', 'foundry', 'rams'];
-    var theme = 'rams';
-    if (urlTheme && valid.indexOf(urlTheme) !== -1) {
-      theme = urlTheme;
-    } else {
-      var stored = localStorage.getItem('am-theme');
-      if (stored && valid.indexOf(stored) !== -1) {
-        theme = stored;
-      }
-    }
-    document.documentElement.setAttribute('data-theme', theme);
-    var metaColors = {
-      kashi: '#080C1C',
-      lacquer: '#16080D',
-      foundry: '#07140F',
-      rams: '#DCDEDF'
-    };
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', metaColors[theme] || '#DCDEDF');
-  } catch(e) {}
-})();
-`;
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#0A0C0F",
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Abdul Manan",
+  jobTitle: "Systems Architect & Full-Stack Engineer",
+  description:
+    "Systems Architect and Full-Stack Engineer specializing in high-throughput backend architecture, low-level algorithmic engines, and distributed web platforms.",
+  knowsAbout: [
+    "Systems Architecture",
+    "Distributed Systems",
+    "High-Performance Computing",
+    "C++",
+    "Python",
+    "Node.js",
+    "React",
+    "Next.js",
+    "Docker",
+    "Redis",
+    "Nginx",
+    "PostgreSQL",
+  ],
+  sameAs: [
+    "https://github.com/AbdulManan131",
+    "https://linkedin.com/in/abdul-manan-swe",
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      data-theme="graphite"
+      className={`${sans.variable} ${body.variable} ${mono.variable}`}
+    >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <meta name="color-scheme" content="dark" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
       <body>
-        {children}
+        <SmoothScroll>
+          <CursorTrail />
+          {children}
+        </SmoothScroll>
       </body>
     </html>
   );

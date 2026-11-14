@@ -12,6 +12,7 @@ interface SystemMapProps {
 export default function SystemMap({ map, title }: SystemMapProps) {
   const [isInView, setIsInView] = useState(false);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [trafficActive, setTrafficActive] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapUid = useId().replace(/:/g, "_");
 
@@ -114,7 +115,19 @@ export default function SystemMap({ map, title }: SystemMapProps) {
   return (
     <div className="system-map-root" ref={containerRef}>
       <div className="system-map-header">
-        <span className="map-badge">Architecture Blueprint</span>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <span className="map-badge">Architecture Blueprint</span>
+          <button
+            type="button"
+            className="traffic-toggle-btn font-mono"
+            onClick={() => setTrafficActive((prev) => !prev)}
+            title="Toggle simulated packet flow"
+            aria-pressed={trafficActive}
+          >
+            <span className={`traffic-dot${trafficActive ? " active" : ""}`} />
+            <span>{trafficActive ? "Traffic Sim On" : "Simulate Traffic"}</span>
+          </button>
+        </div>
         {annotation && <span className="map-annotation">{annotation}</span>}
       </div>
 
@@ -230,6 +243,17 @@ export default function SystemMap({ map, title }: SystemMapProps) {
                   strokeDashoffset={isInView ? "0" : "1"}
                   className="edge-draw-path"
                 />
+                {trafficActive && isInView && active && (
+                  <circle r="3" fill="var(--signal)" opacity="0.95">
+                    <animateMotion
+                      dur={`${2.2 + (idx % 3) * 0.4}s`}
+                      repeatCount="indefinite"
+                      path={pathD}
+                      keyPoints="0;1"
+                      keyTimes="0;1"
+                    />
+                  </circle>
+                )}
                 {edge.label && (
                   <g transform={`translate(${midX}, ${midY - 8})`}>
                     <rect

@@ -192,6 +192,9 @@ export default function CursorTrail() {
     let isOverTextField = false;
     let isInteractive = false;
     let isPointerDown = false;
+    let targetLabel = "";
+    let currentLabel = "";
+    let labelProgress = 0;
 
     // Eased animation values
     let currentOpacity = 0;
@@ -258,7 +261,14 @@ export default function CursorTrail() {
       isOverTextField = Boolean(el?.closest?.('input, textarea, [contenteditable="true"]'));
       isInteractive =
         !isOverTextField &&
-        Boolean(el?.closest?.('a, button, [role="button"], [data-cursor="hover"], .chip, .shim, .ghost, [tabindex]'));
+        Boolean(el?.closest?.('a, button, [role="button"], [data-cursor], [data-cursor-text], .chip, .shim, .ghost, [tabindex]'));
+
+      const labeledEl = el?.closest?.('[data-cursor-text], [data-cursor="explore"], [data-cursor="view"], [data-cursor="drag"], [data-cursor="play"]');
+      if (labeledEl && !isOverTextField) {
+        targetLabel = (labeledEl.getAttribute("data-cursor-text") || labeledEl.getAttribute("data-cursor") || "").toUpperCase();
+      } else {
+        targetLabel = "";
+      }
 
       // Record point in ring buffer if not reduced motion and not over text field
       if (!prefersReducedMotion && !isOverTextField) {
@@ -335,10 +345,22 @@ export default function CursorTrail() {
       let targetScaleVal = 1.0;
       if (isPointerDown) {
         targetScaleVal = CONFIG.downScale;
+      } else if (labelProgress > 0.05) {
+        targetScaleVal = 2.6;
       } else if (isInteractive) {
         targetScaleVal = CONFIG.hoverScale;
       }
       currentScale += (targetScaleVal - currentScale) * 0.22;
+
+      // Update label progress
+      if (targetLabel && targetLabel !== currentLabel) {
+        currentLabel = targetLabel;
+      }
+      const targetLabelProg = targetLabel ? 1 : 0;
+      labelProgress += (targetLabelProg - labelProgress) * 0.2;
+      if (!targetLabel && labelProgress < 0.02) {
+        currentLabel = "";
+      }
 
       // Hover ring lerp
       const targetRing = isInteractive && !isPointerDown ? 1 : 0;
@@ -484,13 +506,41 @@ export default function CursorTrail() {
         ctx.fillStyle = haloGrad;
         ctx.fill();
 
-        // Bone core (5px diameter default)
-        ctx.beginPath();
-        ctx.arc(rawX, rawY, currentCoreR, 0, Math.PI * 2);
-        ctx.fillStyle = bone(currentOpacity);
-        ctx.shadowColor = saffron(0.9 * currentOpacity);
-        ctx.shadowBlur = 8;
-        ctx.fill();
+        // Render contextual micro-label badge or sleek bone core
+        if (labelProgress > 0.05 && currentLabel) {
+          ctx.save();
+          const badgeW = Math.max(56, currentLabel.length * 7.5 + 22);
+          const badgeH = 26;
+          const badgeR = 13;
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(rawX - badgeW / 2, rawY - badgeH / 2, badgeW, badgeH, badgeR);
+          } else {
+            ctx.rect(rawX - badgeW / 2, rawY - badgeH / 2, badgeW, badgeH);
+          }
+          ctx.fillStyle = isLightMode
+            ? `rgba(18, 20, 24, ${0.92 * labelProgress * currentOpacity})`
+            : `rgba(8, 12, 28, ${0.92 * labelProgress * currentOpacity})`;
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = saffron(0.9 * labelProgress * currentOpacity);
+          ctx.stroke();
+
+          ctx.font = "600 10px var(--font-mono), monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = saffron(labelProgress * currentOpacity);
+          ctx.fillText(currentLabel, rawX, rawY + 0.5);
+          ctx.restore();
+        } else {
+          // Bone core (5px diameter default)
+          ctx.beginPath();
+          ctx.arc(rawX, rawY, currentCoreR, 0, Math.PI * 2);
+          ctx.fillStyle = bone(currentOpacity);
+          ctx.shadowColor = saffron(0.9 * currentOpacity);
+          ctx.shadowBlur = 8;
+          ctx.fill();
+        }
 
         ctx.restore();
       }

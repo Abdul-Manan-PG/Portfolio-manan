@@ -21,6 +21,7 @@ export default function FastGoPanel({ project }: FastGoPanelProps) {
       onMouseEnter={() => setHoveredProject(project.id)}
       onMouseLeave={() => setHoveredProject(null)}
       aria-label="FastGo Logistics Engine project details"
+      data-cursor-text="EXPLORE"
     >
       <div className="fastgo-top-grid">
         {/* Left Column: Project Summary, Fact Bullets, Stack Rail */}

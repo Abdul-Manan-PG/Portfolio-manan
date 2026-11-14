@@ -23,6 +23,7 @@ export default function MessProCard({ project }: MessProCardProps) {
       onMouseEnter={() => setHoveredProject(project.id)}
       onMouseLeave={() => setHoveredProject(null)}
       aria-label="MessPro flagship project details"
+      data-cursor-text="EXPLORE"
     >
       <div className="messpro-flagship-grid">
         {/* Left Column: Role, Numbers, Facts, Product, Stack Rail */}

@@ -10,6 +10,9 @@ import {
 } from "@/lib/story";
 import { SKILLS } from "@/lib/skills";
 import SkillIcon from "@/components/SkillIcon";
+import InteractiveTerminal from "./InteractiveTerminal";
+import ConstellationRadar from "./ConstellationRadar";
+import { CHAPTER_CODE_MAP } from "@/lib/story-snippets";
 
 /**
  * StorySection Component
@@ -132,21 +135,59 @@ export default function StorySection() {
       <span id="story" style={{ position: "absolute", top: 0 }} aria-hidden="true" />
 
       {/* Floating Chapter HUD / Mini Navigator */}
-      <div className="chronicle-hud font-mono" aria-hidden="true">
+      <div className="chronicle-hud font-mono">
         <div className="hud-pill">
+          <button
+            type="button"
+            className="hud-nav-btn prev"
+            onClick={() => {
+              if (activeChapterIndex > 0) {
+                scrollToChapter(CHAPTERS[activeChapterIndex - 1].id);
+              }
+            }}
+            disabled={activeChapterIndex === 0}
+            aria-label="Previous chapter"
+            title="Previous chapter"
+          >
+            ←
+          </button>
+
           <span className="hud-pulse" />
           <span className="hud-meta">
-            CH {String(activeChapterIndex + 1).padStart(2, "0")} / {CHAPTERS.length}:
+            CH {String(activeChapterIndex + 1).padStart(2, "0")}/{CHAPTERS.length}:
           </span>
           <span className="hud-title">{CHAPTERS[activeChapterIndex]?.title || "Chronicle"}</span>
-          <span className="hud-progress-bar">
-            <span
-              className="hud-progress-fill"
-              style={{
-                width: `${Math.round(((activeChapterIndex + 1) / CHAPTERS.length) * 100)}%`,
-              }}
-            />
-          </span>
+
+          {/* Quick chapter jump dots */}
+          <div className="hud-dots-track" role="tablist" aria-label="Chapter jump dots">
+            {CHAPTERS.map((ch, idx) => (
+              <button
+                key={ch.id}
+                type="button"
+                className={`hud-dot-btn${idx === activeChapterIndex ? " active" : idx < activeChapterIndex ? " passed" : ""}`}
+                onClick={() => scrollToChapter(ch.id)}
+                title={`${ch.title} (${formatChapterDateRange(ch)})`}
+                aria-label={`Jump to Chapter ${idx + 1}: ${ch.title}`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="hud-nav-btn next"
+            onClick={() => {
+              if (activeChapterIndex < CHAPTERS.length - 1) {
+                scrollToChapter(CHAPTERS[activeChapterIndex + 1].id);
+              }
+            }}
+            disabled={activeChapterIndex === CHAPTERS.length - 1}
+            aria-label="Next chapter"
+            title="Next chapter"
+          >
+            →
+          </button>
+
+          <ConstellationRadar activeChapterIndex={activeChapterIndex} />
         </div>
       </div>
 
@@ -210,6 +251,15 @@ export default function StorySection() {
                     <p className="breakthrough-text">{zeroChapter.breakthrough}</p>
                   </div>
                 </div>
+              )}
+
+              {CHAPTER_CODE_MAP["zero"] && (
+                <InteractiveTerminal
+                  file={CHAPTER_CODE_MAP["zero"].file}
+                  artifact={CHAPTER_CODE_MAP["zero"].artifact}
+                  commit={zeroChapter.commit}
+                  chapterTitle={zeroChapter.title}
+                />
               )}
 
               {/* Physical Genesis Socket anchoring trunk line */}
@@ -394,6 +444,18 @@ export default function StorySection() {
                       )}
                     </div>
                   </div>
+
+                  {/* Interactive Code Terminal & Playable Lab */}
+                  {CHAPTER_CODE_MAP[ch.id] && (
+                    <div id={CHAPTER_CODE_MAP[ch.id].artifact === "guess" ? "labs" : undefined}>
+                      <InteractiveTerminal
+                        file={CHAPTER_CODE_MAP[ch.id].file}
+                        artifact={CHAPTER_CODE_MAP[ch.id].artifact}
+                        commit={ch.commit}
+                        chapterTitle={ch.title}
+                      />
+                    </div>
+                  )}
 
                   {/* Outgoing port at card bottom */}
                   <div className="card-bottom-exit-port" aria-hidden="true">
