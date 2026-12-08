@@ -234,7 +234,7 @@ button:focus-visible,
   z-index: 3;
   opacity: 0;
   will-change: transform, opacity
-}
+  }
 
 .chip-in {
   display: flex;
